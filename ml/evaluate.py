@@ -12,7 +12,7 @@ from sklearn.metrics import (
 )
 
 from ml.dataset import MarioKartDataset
-from ml.train import create_model, MEAN, STD
+from ml.train import create_model, detect_horizon, MEAN, STD
 
 
 def main(args):
@@ -75,6 +75,20 @@ def main(args):
     class_names = ["LEFT", "STRAIGHT", "RIGHT"]
 
     print("Checkpoint époque :", checkpoint["epoch"])
+
+    # Éviter de confondre modèle immédiat et modèle anticipatif
+    model_horizon = checkpoint.get("horizon_frames", 0)
+    csv_horizon = detect_horizon(dataset.rows)
+    print(
+        f"Horizon du modèle : {model_horizon} frames | "
+        f"horizon du CSV : {csv_horizon} frames"
+    )
+
+    if model_horizon != csv_horizon:
+        print(
+            "ATTENTION : l'horizon du modèle et celui du CSV diffèrent ; "
+            "ces métriques ne sont pas celles de la tâche d'entraînement."
+        )
     print("Accuracy :", accuracy_score(y_true, y_pred))
     print("Macro-F1 :", f1_score(
         y_true, y_pred,

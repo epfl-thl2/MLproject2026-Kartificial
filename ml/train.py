@@ -38,6 +38,37 @@ def create_model(pretrained=True):
 
 TRAINABLE_LAYERS_CHOICES = ["all", "last-block"]
 
+# Cadence d'extraction des frames (confirmée par P1)
+FRAME_RATE_FPS = 5
+
+
+def detect_horizon(rows):
+    """Horizon (en frames) de la cible, déduit du CSV.
+
+    0 = direction à l'instant de l'image (CSV classiques). Pour un CSV
+    produit par ml.prepare_future, la colonne `horizon_frames` donne
+    l'écart entre l'image d'entrée et la frame dont on prédit le label.
+    """
+    if not rows or "horizon_frames" not in rows[0]:
+        return 0
+
+    horizons = {int(r["horizon_frames"]) for r in rows}
+
+    if len(horizons) != 1:
+        raise ValueError(f"Horizons multiples dans le CSV : {horizons}")
+
+    return horizons.pop()
+
+
+def horizon_metadata(horizon_frames, fps=FRAME_RATE_FPS):
+    """Champs à enregistrer dans config.json et dans le checkpoint."""
+    return {
+        "task": "anticipative" if horizon_frames > 0 else "immediate",
+        "horizon_frames": horizon_frames,
+        "horizon_seconds": horizon_frames / fps,
+        "fps": fps,
+    }
+
 
 def count_trainable_parameters(model):
     return sum(
@@ -213,6 +244,23 @@ def main(args):
         transform=val_transform,
     )
 
+    # Horizon de la cible, déduit du CSV (0 = direction immédiate)
+    horizon_frames = detect_horizon(
+        train_dataset.rows + val_dataset.rows
+    )
+
+    if (
+        args.horizon_frames is not None
+        and args.horizon_frames != horizon_frames
+    ):
+        raise ValueError(
+            f"--horizon-frames {args.horizon_frames} ne correspond pas "
+            f"au CSV (horizon {horizon_frames})."
+        )
+
+    horizon_info = horizon_metadata(horizon_frames, args.fps)
+    print("Tâche :", horizon_info)
+
     # Empêcher la présence d'une vidéo dans les deux splits
     train_ids = {
         r["video_id"] for r in train_dataset.rows
@@ -326,6 +374,7 @@ def main(args):
         "class_weights": args.class_weights,
         "class_weight_values": class_weight_values,
         "trainable_layers": args.trainable_layers,
+        **horizon_info,
     }
 
     if args.freeze_epochs > 0:
@@ -429,6 +478,7 @@ def main(args):
                 "mean": MEAN,
                 "std": STD,
                 "trainable_layers": args.trainable_layers,
+                **horizon_info,
             }, output_dir / "best_model.pt")
 
             print("Meilleur modèle sauvegardé.")
@@ -480,6 +530,21 @@ if __name__ == "__main__":
         help="all : tout entraîner (défaut) ; last-block : geler "
              "conv1/bn1/layer1-3, entraîner layer4 et fc. "
              "Incompatible avec --freeze-epochs > 0.",
+    )
+    parser.add_argument(
+        "--horizon-frames",
+        type=int,
+        default=None,
+        help="Garde-fou optionnel : doit coïncider avec la colonne "
+             "horizon_frames du CSV (0 pour un CSV sans horizon). "
+             "L'horizon enregistré est toujours celui du CSV.",
+    )
+    parser.add_argument(
+        "--fps",
+        type=int,
+        default=FRAME_RATE_FPS,
+        help="Cadence des frames (5 FPS confirmé), enregistrée dans "
+             "config.json et le checkpoint.",
     )
     parser.add_argument(
         "--class-weights",
