@@ -1,4 +1,24 @@
+"""Évaluation d'un checkpoint statique sur le split de VALIDATION.
 
+Charge un checkpoint (ResNet18 ou EfficientNet-B0), applique le
+prétraitement sauvegardé dedans (taille, moyenne, écart-type ; valeurs par
+défaut pour les anciens checkpoints) et affiche : accuracy, macro-F1, rapport
+de classification (precision/recall/F1 par classe), matrice de confusion
+(lignes = vrais labels, colonnes = prédictions ; ordre LEFT, STRAIGHT, RIGHT)
+et dix exemples d'erreurs.
+
+Il affiche aussi l'architecture et l'horizon du modèle et du CSV, avec un
+avertissement s'ils diffèrent (ex. un modèle anticipatif évalué sur un CSV de
+labels immédiats), pour ne pas confondre les deux tâches.
+
+Le split évalué est volontairement fixé à "val" : le test n'est jamais utilisé
+pour comparer des modèles. Pour des comparaisons appariées (mêmes cibles) ou
+anticipatives, voir `compare_temporal` et `evaluate_future`.
+
+Utilisation :
+    python -m ml.evaluate --csv data/subsets/full_v1.csv --root "$root" \
+      --checkpoint runs/full_v1_baseline/best_model.pt
+"""
 import argparse
 
 import torch
@@ -21,6 +41,7 @@ from ml.train import (
 
 
 def main(args):
+    """Évalue le checkpoint `args.checkpoint` sur la validation du CSV."""
     device = torch.device(
         "cuda" if torch.cuda.is_available() else "cpu"
     )
@@ -30,7 +51,9 @@ def main(args):
             map_location=device,
             weights_only=True,
         )
-    
+
+    # La taille d'entrée vient du checkpoint (le checkpoint doit être chargé
+    # AVANT de lire cette valeur) ; anciens checkpoints : 224 x 224.
     input_size = tuple(
         checkpoint.get("input_size", [224, 224])
     )
@@ -47,7 +70,7 @@ def main(args):
     dataset = MarioKartDataset(
         csv_path=args.csv,
         root_dir=args.root,
-        split="val",
+        split="val",  # jamais "test" pour la sélection de modèles
         transform=transform,
     )
 
@@ -66,6 +89,7 @@ def main(args):
     y_true = []
     y_pred = []
 
+    # inference_mode : pas de gradient ni d'apprentissage sur la validation
     with torch.inference_mode():
         for images, labels in loader:
             images = images.to(device)
@@ -116,6 +140,7 @@ def main(args):
         y_true, y_pred, labels=[0, 1, 2]
     ))
 
+    # Les dix premières erreurs (ordre du CSV) pour inspection visuelle
     print("\nExemples d'erreurs :")
     count = 0
 

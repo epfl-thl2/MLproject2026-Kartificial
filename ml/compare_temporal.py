@@ -34,10 +34,12 @@ CHECK_KEYS = ["input_size", "mean", "std", "label_to_id"]
 
 
 def target_id(row):
+    """Identifiant stable d'une cible : (vidéo, piste, chemin de l'image)."""
     return (row["video_id"], row["piste"], row["image_path"])
 
 
 def parse_named_checkpoint(text):
+    """Analyse un argument `NOM=chemin` (type argparse de --temporal/--model)."""
     name, sep, path = text.partition("=")
 
     if not sep or not name or not path:
@@ -49,6 +51,7 @@ def parse_named_checkpoint(text):
 
 
 def load_temporal(path, device):
+    """Charge un checkpoint temporel et reconstruit le modèle (mode eval)."""
     checkpoint = torch.load(
         path, map_location=device, weights_only=True
     )
@@ -66,6 +69,7 @@ def load_temporal(path, device):
 
 
 def count_parameters(model):
+    """Nombre total de paramètres du modèle."""
     return sum(p.numel() for p in model.parameters())
 
 
@@ -120,6 +124,7 @@ def verify_windows(dataset, stride, existing_frames):
 
 
 def class_recalls(targets, predictions):
+    """Rappel de chacune des 3 classes (NaN si la classe n'a aucun exemple)."""
     recalls = []
 
     for c in range(3):
@@ -143,6 +148,7 @@ def macro_f1_present(targets, predictions):
 
 
 def main(args):
+    """Évalue E0 et les modèles temporels sur les mêmes cibles de validation."""
 
     device = torch.device(
         "cuda" if torch.cuda.is_available() else "cpu"
@@ -223,6 +229,9 @@ def main(args):
         )
         print(f"{name} (stride {entry['stride']}) : {summary} -> OK")
 
+    # Cibles communes = intersection des cibles de tous les modèles
+    # (stride 2 exige plus de contexte : ses cibles sont un sous-ensemble).
+    # L'ordre trié garantit le même ordre pour tous les prédicteurs.
     common = set.intersection(
         *(set(e["index"]) for e in temporal.values())
     )
@@ -278,6 +287,7 @@ def main(args):
             labels_seen[name] = labels_all
 
     # 4. Les labels doivent être identiques pour tous les modèles
+    # (sinon l'appariement est invalide : on arrête plutôt que comparer)
     reference = next(iter(labels_seen.values()))
 
     for name, labels_all in labels_seen.items():

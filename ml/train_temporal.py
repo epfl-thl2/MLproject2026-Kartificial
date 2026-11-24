@@ -1,4 +1,24 @@
+"""Entraînement du modèle temporel TemporalResNet18 (E6 : stride 1, E7 : stride 2).
 
+Entrée : fenêtres de `--sequence-length` frames espacées de `--frame-stride`
+(dataset `MarioKartSequenceDataset`), cible = label de la DERNIÈRE frame. Le
+modèle ne voit jamais de frame future.
+
+Réutilise `run_epoch`, `MEAN`, `STD` de `ml.train` : mêmes métriques, même
+sélection du meilleur checkpoint sur la macro-F1 de validation, même early
+stopping. Fichiers écrits dans --out : config.json, metrics.csv et
+best_model.pt (architecture "temporal_resnet18", sequence_length, hidden_dim,
+dropout, input_size, mean, std, frame_stride, ...).
+
+Configuration figée (non exposée en CLI) : hidden_dim 256, dropout 0,3,
+AdamW (weight decay 1e-4), CrossEntropyLoss non pondérée, 224x224, sans
+augmentation, seed 42.
+
+Utilisation (E6, puis E7 avec --frame-stride 2) :
+    python -m ml.train_temporal --csv data/subsets/full_v1_temporal.csv \
+      --root "$root" --epochs 12 --batch-size 32 --lr 0.0001 --patience 3 \
+      --sequence-length 3 --out runs/full_v1_temporal
+"""
 import argparse
 import csv
 import json
@@ -19,8 +39,9 @@ from ml.train import run_epoch, MEAN, STD
 
 
 def main(args):
+    """Exécute un entraînement temporel complet selon la CLI."""
 
-    # 1. Reproductibilité
+    # 1. Reproductibilité (graines Python, NumPy, PyTorch CPU et GPU)
     random.seed(42)
     np.random.seed(42)
     torch.manual_seed(42)
@@ -37,7 +58,7 @@ def main(args):
     output_dir = Path(args.out)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # 2. Transformations
+    # 2. Transformations (identiques pour toutes les frames et au train/val)
     transform = transforms.Compose([
         transforms.Resize((224, 224)),
         transforms.ToTensor(),
@@ -63,7 +84,8 @@ def main(args):
         frame_stride=args.frame_stride,
     )
 
-    # 4. DataLoaders
+    # 4. DataLoaders (shuffle uniquement pour le train ; sous Windows, la
+    # garde `__main__` en bas de fichier est indispensable aux workers)
     train_loader = DataLoader(
         train_dataset,
         batch_size=args.batch_size,
@@ -156,6 +178,7 @@ def main(args):
 
     for epoch in range(1, args.epochs + 1):
 
+        # Époque d'entraînement puis évaluation sur la validation
         train_metrics = run_epoch(
             model,
             train_loader,
@@ -185,7 +208,7 @@ def main(args):
             "val_macro_f1": val_metrics["macro_f1"],
         })
 
-        # 9. Sauvegarder les métriques
+        # 9. Sauvegarder les métriques (historique réécrit à chaque époque)
         with open(
             output_dir / "metrics.csv",
             "w",
@@ -199,7 +222,8 @@ def main(args):
             writer.writeheader()
             writer.writerows(history)
 
-        # 10. Sauvegarder le meilleur modèle
+        # 10. Sauvegarder le meilleur modèle (macro-F1 de validation ;
+        # une amélioration < min_delta ne compte pas)
         val_f1 = val_metrics["macro_f1"]
 
         if val_f1 > best_f1 + args.min_delta:
@@ -232,6 +256,7 @@ def main(args):
                 epochs_without_improvement,
             )
 
+            # Early stopping
             if epochs_without_improvement >= args.patience:
                 print("\nEarly stopping déclenché.")
                 break

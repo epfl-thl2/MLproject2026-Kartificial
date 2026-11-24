@@ -1,4 +1,17 @@
+"""Étend le train du sous-ensemble 1k à 5 000 images (local_5k.csv).
 
+Rôle : conserver EXACTEMENT les lignes val et test de `local_v1.csv` (pour que
+les résultats restent comparables) et tirer 5 000 images train, toujours des
+vidéos train d'origine, depuis `labels.csv` (seed 42). A servi à vérifier
+l'effet de la quantité de données avant le dataset complet.
+
+Précaution : on vérifie par `assert` qu'aucune vidéo train n'apparaît aussi en
+val/test. Le chemin du dataset est passé par `--root` (aucun chemin personnel
+n'est codé en dur).
+
+Utilisation :
+    python -m ml.expand_train --root "$root"
+"""
 import argparse
 import csv
 import random
@@ -8,6 +21,7 @@ from ml.prepare_subset import LABEL_MAP
 
 
 def main(args):
+    """Construit local_5k.csv à partir de local_v1.csv et de labels.csv."""
     root = Path(args.root)
 
     old_csv = Path(args.old_csv)
@@ -46,6 +60,7 @@ def main(args):
         if video not in train_videos:
             continue
 
+        # Exclure les labels ambigus
         if label not in LABEL_MAP:
             continue
 

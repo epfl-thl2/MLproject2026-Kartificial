@@ -1,16 +1,32 @@
+"""Prépare le premier sous-ensemble de développement (local_v1.csv).
 
+Rôle : à partir de `labels.csv`, tirer un échantillon reproductible (seed 42)
+de 1 000 images train, 300 val et 300 test, avec le même split par vidéo que
+le dataset complet. Ce sous-ensemble a servi à valider le pipeline (loaders,
+baselines, premiers ResNet18) avant de passer au dataset complet. Ses chiffres
+ne sont PAS comparables à ceux du dataset complet (validation différente).
+
+Les labels « ambigu » et « na » sont exclus ; une classe absente d'un split
+provoque une erreur. Colonnes de sortie : image_path, video_id, piste, angle,
+label, split (la colonne `angle` n'est pas utilisée comme entrée du modèle).
+
+Utilisation :
+    python -m ml.prepare_subset --root "$root" --out data/subsets/local_v1.csv
+"""
 import argparse
 import csv
 import random
 from collections import Counter
 from pathlib import Path
 
+# Valeurs de labels du fichier source -> classes du projet
 LABEL_MAP = {
     "gauche": "LEFT",
     "tout_droit": "STRAIGHT",
     "droite": "RIGHT",
 }
 
+# Affectation d'un split à chaque vidéo (jamais de mélange intra-vidéo)
 VIDEO_SPLIT = {
     "ghosts_mushroom_cup": "train",
     "ghosts_flower_cup": "train",
@@ -21,8 +37,9 @@ VIDEO_SPLIT = {
 
 
 def main(args):
+    """Construit et sauvegarde le sous-ensemble échantillonné."""
     root = Path(args.root)
-    rng = random.Random(42)
+    rng = random.Random(42)  # échantillonnage reproductible
 
     with open(root / "labels.csv", newline="", encoding="utf-8") as f:
         source_rows = list(csv.DictReader(f))
@@ -72,6 +89,7 @@ def main(args):
                 f"mais {limit} demandées"
             )
 
+        # Tirage sans remise de `limit` images dans le split
         sample = rng.sample(available, limit)
         selected.extend(sample)
 
@@ -80,6 +98,7 @@ def main(args):
         print(f"\n{split.upper()} : {len(sample)} images")
         print("Distribution :", dict(counts))
 
+        # Les trois classes doivent exister dans chaque split
         if len(counts) != 3:
             raise ValueError(
                 f"Une classe est absente du split {split}"

@@ -1,4 +1,26 @@
+"""Interface de prédiction statique pour P3 : image PIL -> scores JSON.
 
+`MarioKartPredictor` charge un checkpoint statique (ResNet18 ou
+EfficientNet-B0 ; l'architecture est lue dans le checkpoint, les anciens
+checkpoints sans clé sont des ResNet18), utilise le redimensionnement et la
+normalisation SAUVEGARDÉS dans le checkpoint, passe le modèle en `eval()` et
+renvoie les scores softmax des trois classes.
+
+Contrat JSON avec P3 (EXACTEMENT 5 champs, ne pas l'enrichir sans accord) :
+    {"timestamp_s": float, "left": float, "straight": float,
+     "right": float, "checkpoint": str}
+`timestamp_s` est fourni par l'appelant (le CNN n'a pas d'horloge) ;
+`checkpoint` est un identifiant de version pour tracer les résultats. Les
+scores sont des sorties softmax, pas des probabilités calibrées.
+
+Ne gère que les modèles statiques (pas le modèle temporel) et une image à la
+fois ; un modèle anticipatif (horizon > 0) se charge de la même façon mais ses
+scores ne désignent pas la direction à l'instant de l'image.
+
+Utilisation :
+    python -m ml.predict --checkpoint runs/full_v1_baseline/best_model.pt \
+      --image image.jpg --timestamp-s 12.4
+"""
 import argparse
 import json
 from pathlib import Path
@@ -11,6 +33,14 @@ from ml.train import create_model_from_checkpoint
 
 
 class MarioKartPredictor:
+    """Charge un checkpoint une fois, puis prédit image par image.
+
+    Args:
+        checkpoint_path: chemin du best_model.pt.
+        checkpoint_id: identifiant de version renvoyé dans le JSON.
+        device: "cuda"/"cpu" ; None choisit CUDA si disponible.
+    """
+
     def __init__(
         self,
         checkpoint_path,
@@ -25,18 +55,21 @@ class MarioKartPredictor:
 
         self.checkpoint_id = checkpoint_id
 
+        # weights_only=True : n'exécute pas de code arbitraire du fichier
         checkpoint = torch.load(
             checkpoint_path,
             map_location="cpu",
             weights_only=True,
         )
+        # Anciens checkpoints : taille 224x224 par défaut
         input_size = tuple(
             checkpoint.get("input_size", [224, 224])
         )
 
+        # Pas de téléchargement de poids ImageNet : tout est dans le .pt
         self.model = create_model_from_checkpoint(checkpoint)
         self.model.to(self.device)
-        self.model.eval()
+        self.model.eval()  # Dropout / BatchNorm en mode inférence
 
         self.label_to_id = checkpoint["label_to_id"]
 
@@ -49,6 +82,7 @@ class MarioKartPredictor:
                 "LEFT, STRAIGHT et RIGHT."
             )
 
+        # Même prétraitement qu'à l'entraînement (valeurs du checkpoint)
         self.transform = transforms.Compose([
             transforms.Resize(input_size),
             transforms.ToTensor(),
@@ -68,15 +102,18 @@ class MarioKartPredictor:
         """
         image = image.convert("RGB")
 
+        # [C,H,W] -> [1,C,H,W] : un batch d'une seule image
         tensor = self.transform(image)
         tensor = tensor.unsqueeze(0).to(self.device)
 
         logits = self.model(tensor)
 
+        # Softmax -> scores dont la somme vaut 1
         probabilities = torch.softmax(
             logits, dim=1
         )[0].cpu().tolist()
 
+        # Les indices sont lus via label_to_id (jamais codés en dur)
         return {
             "timestamp_s": float(timestamp_s),
             "left": float(

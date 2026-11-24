@@ -35,6 +35,7 @@ CLASSES = ["LEFT", "STRAIGHT", "RIGHT"]
 
 
 def read_split(csv_path, split):
+    """Lignes d'un split du CSV anticipatif (erreur si le split est vide)."""
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
         rows = [r for r in csv.DictReader(f) if r["split"] == split]
 
@@ -45,10 +46,16 @@ def read_split(csv_path, split):
 
 
 def ids(rows, column):
+    """Tableau NumPy des identifiants de classe d'une colonne de labels."""
     return np.array([LABEL_TO_ID[r[column]] for r in rows])
 
 
 def scores(y_true, y_pred):
+    """Métriques globales et par classe (accuracy, macro-F1, precision/
+    recall/F1/support, nombre de prédictions, matrice de confusion).
+
+    Fonction réutilisée par `evaluate_future` pour tous les prédicteurs.
+    """
     precision, recall, f1, support = precision_recall_fscore_support(
         y_true, y_pred, labels=[0, 1, 2], zero_division=0
     )
@@ -94,6 +101,7 @@ def majority_baseline(train_rows, eval_rows):
 
 
 def print_scores(name, s):
+    """Affiche le dictionnaire de métriques renvoyé par `scores`."""
     print(f"\n=== {name} (n={s['n']}) ===")
     print(f"Accuracy : {s['accuracy']:.4f}   Macro-F1 : {s['macro_f1']:.4f}")
     print(f"{'classe':<10}{'precision':>10}{'recall':>9}{'f1':>9}"
@@ -109,7 +117,10 @@ def print_scores(name, s):
 
 
 def main(args):
+    """Calcule la persistance oracle et B0 sur le split choisi (train/val)."""
     eval_rows = read_split(args.csv, args.split)
+
+    # Un CSV anticipatif ne doit contenir qu'un seul horizon
     horizon = {int(r["horizon_frames"]) for r in eval_rows}
 
     if len(horizon) != 1:

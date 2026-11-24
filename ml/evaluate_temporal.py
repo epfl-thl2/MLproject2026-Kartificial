@@ -1,4 +1,22 @@
+"""Évaluation appariée d'un modèle temporel contre E0 (même cibles).
 
+Charge un checkpoint temporel (E6/E7) et un checkpoint statique de référence
+(E0), vérifie que leur prétraitement est identique (input_size, mean, std,
+label_to_id), puis évalue les DEUX sur exactement les mêmes frames cibles de
+validation : le modèle temporel reçoit la fenêtre de T frames, E0 reçoit
+uniquement la dernière frame (la cible). Affiche, pour chacun, accuracy,
+macro-F1, rapport par classe et matrice de confusion.
+
+Le stride est lu dans le checkpoint, sinon dans `config.json` du même dossier
+(E7 a été entraîné avant que le stride soit sauvegardé dans le .pt), sinon 1
+(E6). Pour comparer plus de deux modèles sur les mêmes cibles (E0/E6/E7),
+utiliser `ml.compare_temporal`.
+
+Utilisation :
+    python -m ml.evaluate_temporal --csv data/subsets/full_v1_temporal.csv \
+      --root "$root" --checkpoint runs/full_v1_temporal/best_model.pt \
+      --baseline runs/full_v1_baseline/best_model.pt
+"""
 import argparse
 import json
 from pathlib import Path
@@ -47,6 +65,7 @@ def get_frame_stride(checkpoint, checkpoint_path):
 
 
 def report(name, targets, predictions):
+    """Affiche accuracy, macro-F1, rapport par classe et matrice de confusion."""
 
     print(f"\n=== {name} ===")
 
@@ -83,6 +102,7 @@ def report(name, targets, predictions):
 
 
 def main(args):
+    """Évalue le modèle temporel et E0 sur les mêmes cibles de validation."""
 
     device = torch.device(
         "cuda" if torch.cuda.is_available() else "cpu"
@@ -129,7 +149,7 @@ def main(args):
     dataset = MarioKartSequenceDataset(
         csv_path=args.csv,
         root_dir=args.root,
-        split="val",
+        split="val",  # jamais "test" pour la sélection de modèles
         sequence_length=temporal_checkpoint["sequence_length"],
         transform=transform,
         frame_stride=frame_stride,
@@ -144,6 +164,7 @@ def main(args):
     )
 
     # 3. Reconstruire E6
+    # (pretrained=False : les poids viennent du checkpoint, pas d'ImageNet)
     temporal_model = TemporalResNet18(
         sequence_length=temporal_checkpoint["sequence_length"],
         pretrained=False,
@@ -179,6 +200,7 @@ def main(args):
             temporal_logits = temporal_model(images)
 
             # E0 reçoit uniquement la dernière frame
+            # (images : [B,T,C,H,W] -> la frame cible est l'indice -1)
             baseline_logits = baseline_model(
                 images[:, -1]
             )

@@ -1,4 +1,21 @@
+"""Dataset temporel : fenêtres causales de frames consécutives.
 
+`MarioKartSequenceDataset` construit, pour chaque frame cible d'indice t, la
+fenêtre [t-(T-1)*s, ..., t-s, t] (T = `sequence_length`, s = `frame_stride`)
+et renvoie `(tenseur [T,C,H,W], label de la frame t)`. Le modèle ne reçoit
+JAMAIS une frame future : la dernière frame de la fenêtre est la frame cible.
+
+Règles de construction :
+  * les frames sont regroupées par (vidéo, piste) ; l'indice de frame est le
+    suffixe numérique du nom de fichier (les images sont consécutives, 5 FPS) ;
+  * une fenêtre n'est gardée que si TOUTES les frames de first_index à t
+    existent (y compris les intermédiaires sautés par le stride) : aucune
+    fenêtre ne traverse un trou, une piste ou une vidéo ;
+  * `stride=1` donne E6 (T=3, 0,4 s de contexte), `stride=2` donne E7 (0,8 s).
+
+`self.rows` contient la dernière ligne de chaque fenêtre (la cible) : utile
+pour les distributions de classes et pour apparier les cibles entre modèles.
+"""
 import csv
 import re
 from collections import Counter, defaultdict
@@ -13,6 +30,16 @@ from ml.dataset import LABEL_TO_ID
 
 
 class MarioKartSequenceDataset(Dataset):
+    """Fenêtres temporelles causales pour le modèle temporel.
+
+    Args:
+        csv_path: CSV avec image_path, label, split, video_id, piste.
+        root_dir: racine du dataset.
+        split: "train", "val" ou "test".
+        sequence_length: nombre de frames T par fenêtre.
+        transform: transformation appliquée à chaque frame.
+        frame_stride: écart (en frames) entre deux frames de la fenêtre.
+    """
 
     def __init__(
         self,
@@ -45,6 +72,7 @@ class MarioKartSequenceDataset(Dataset):
             ]
 
         # Regrouper les images par vidéo et circuit
+        # groups[(video, piste)] = {indice de frame: ligne CSV}
         groups = defaultdict(dict)
 
         for row in rows:
@@ -65,10 +93,13 @@ class MarioKartSequenceDataset(Dataset):
         for frames in groups.values():
             for index in sorted(frames):
 
+                # Première frame de la fenêtre : (T-1) pas de `stride`
+                # avant la frame cible.
                 first_index = index - (
                     sequence_length - 1
                 ) * frame_stride
 
+                # Indices effectivement fournis au modèle
                 indices = range(
                     first_index,
                     index + 1,
@@ -76,6 +107,7 @@ class MarioKartSequenceDataset(Dataset):
                 )
 
                 # Vérifier la continuité de toute la fenêtre
+                # (frames intermédiaires comprises) : pas de trou autorisé.
                 if not all(
                     i in frames
                     for i in range(first_index, index + 1)
@@ -89,6 +121,7 @@ class MarioKartSequenceDataset(Dataset):
         if not self.samples:
             raise ValueError("Aucune séquence valide")
 
+        # Ligne cible (dernière frame) de chaque fenêtre
         self.rows = [
             sequence[-1] for sequence in self.samples
         ]
@@ -103,6 +136,7 @@ class MarioKartSequenceDataset(Dataset):
 
     @staticmethod
     def frame_index(image_path):
+        """Indice numérique en fin de nom de fichier (ghosts_00229 -> 229)."""
         stem = Path(image_path).stem
         match = re.search(r"(\d+)$", stem)
 
@@ -112,9 +146,11 @@ class MarioKartSequenceDataset(Dataset):
         return int(match.group(1))
 
     def __len__(self):
+        """Nombre de fenêtres valides."""
         return len(self.samples)
 
     def __getitem__(self, idx):
+        """Renvoie (tenseur [T,C,H,W] dans l'ordre chronologique, label)."""
 
         sequence = self.samples[idx]
         images = []

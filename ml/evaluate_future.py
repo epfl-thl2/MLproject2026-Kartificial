@@ -46,6 +46,7 @@ MAJORITY = "B0_majority"
 
 
 def subset_accuracy(y_true, y_pred, mask):
+    """Effectif et accuracy sur le sous-ensemble `mask` (None si vide)."""
     n = int(mask.sum())
 
     return {
@@ -118,6 +119,7 @@ def anticipation_metrics(y_true, y_pred, y_current, pistes):
 
 
 def load_static_model(path, device):
+    """Charge un checkpoint statique ; renvoie (checkpoint, modèle en eval)."""
     checkpoint = torch.load(path, map_location=device, weights_only=True)
 
     # Lève une erreur pour un modèle temporel (non supporté ici)
@@ -137,6 +139,7 @@ def majority_class(csv_path):
 
 
 def write_csv(path, header, rows):
+    """Écrit un CSV (en-tête + lignes) en UTF-8."""
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(header)
@@ -144,6 +147,7 @@ def write_csv(path, header, rows):
 
 
 def print_summary(results, horizon):
+    """Tableau récapitulatif : un prédicteur par ligne."""
     print(f"\n=== Résumé (horizon {horizon} frames = "
           f"{horizon / FRAME_RATE_FPS:.1f} s) ===")
     print(f"{'Prédicteur':<20}{'Acc':>8}{'MacroF1':>9}"
@@ -162,9 +166,12 @@ def print_summary(results, horizon):
 
 
 def main(args):
+    """Évalue les modèles et les baselines sur les mêmes cibles anticipatives."""
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("Device :", device)
 
+    # 1. Charger les modèles et vérifier qu'ils partagent le même
+    # prétraitement (une seule transformation sert pour tous).
     models = {}
     reference = None
 
@@ -218,6 +225,7 @@ def main(args):
         num_workers=args.num_workers, pin_memory=device.type == "cuda",
     )
 
+    # 2. Inférence : chaque modèle ne reçoit QUE l'image actuelle (frame i)
     predictions = {name: [] for name in models}
     probabilities = {name: [] for name in models}
     targets = []
@@ -242,6 +250,8 @@ def main(args):
     ):
         raise RuntimeError("Ordre des cibles incohérent")
 
+    # 3. Baselines de référence évaluées sur les MÊMES cibles :
+    # B0 = classe majoritaire du train ; oracle = vrai label actuel
     majority = majority_class(args.csv)
     preds = {n: np.array(p) for n, p in predictions.items()}
     preds[ORACLE] = y_current.copy()
@@ -295,6 +305,7 @@ def main(args):
               + "".join(f"{c:>16}" for c in cells))
 
     # ---- Fichiers exploitables pour le rapport ----
+    # (metrics.json complet + un CSV par type de tableau + les prédictions)
     out_dir = Path(
         args.out_dir or f"runs/future_eval_h{horizon}_{args.split}"
     )

@@ -1,4 +1,36 @@
+"""Entraînement d'un classifieur d'images statique (ResNet18 / EfficientNet-B0).
 
+Pipeline : charge un CSV (image_path, label, split, video_id), construit les
+datasets train/val, entraîne avec AdamW + CrossEntropyLoss, évalue à chaque
+époque sur la validation, garde le MEILLEUR checkpoint selon la macro-F1 de
+validation (règle `val_f1 > best_f1 + min_delta`) et s'arrête quand la macro-F1
+ne s'améliore plus pendant `patience` époques (early stopping).
+
+Fichiers écrits dans --out : config.json (hyperparamètres, effectifs, horizon,
+architecture), metrics.csv (historique par époque) et best_model.pt
+(poids + métadonnées : architecture, label_to_id, epoch, val_macro_f1,
+input_size, mean, std, trainable_layers, task/horizon_frames/fps).
+
+Options d'expériences (le défaut reproduit E0) :
+  --augmentation       E1  ColorJitter + flou léger (train uniquement)
+  --class-weights      E2  loss pondérée par les effectifs du train
+  --freeze-epochs N    E3  backbone gelé N époques puis dégel (LR / 10)
+  --input-size H W     E5  résolution d'entrée (ex. 168 299)
+  --trainable-layers last-block   E8  layer4 + fc seulement
+  --architecture efficientnet_b0  E9  autre architecture, mêmes réglages
+  CSV anticipatif (ml.prepare_future)  F1/F2  l'horizon est déduit du CSV
+
+Attention : les valeurs PAR DÉFAUT de la CLI (epochs 5, batch 16, patience 2)
+ne sont pas celles d'E0 (12, 32, 3) : toujours les passer explicitement.
+
+Ce module fournit aussi des briques réutilisées ailleurs : `create_model`,
+`create_model_from_checkpoint`, `run_epoch`, `MEAN`, `STD`, `detect_horizon`.
+
+Utilisation (E0) :
+    python -m ml.train --csv data/subsets/full_v1.csv --root "$root" \
+      --epochs 12 --batch-size 32 --lr 0.0001 --patience 3 \
+      --out runs/full_v1_baseline
+"""
 import argparse
 from pathlib import Path
 
@@ -20,10 +52,16 @@ MEAN = [0.485, 0.456, 0.406]
 STD = [0.229, 0.224, 0.225]
 
 
+# Architectures supportées par --architecture (resnet18 par défaut)
 ARCHITECTURES = ["resnet18", "efficientnet_b0"]
 
 
 def create_model(pretrained=True, architecture="resnet18"):
+    """Crée un classifieur à 3 sorties (LEFT, STRAIGHT, RIGHT).
+
+    Les poids ImageNet ne sont téléchargés que si `pretrained=True`. Remplacer
+    la dernière couche ne gèle PAS le backbone : tout reste entraînable.
+    """
     if architecture == "resnet18":
         weights = (
             models.ResNet18_Weights.DEFAULT
@@ -80,6 +118,7 @@ def create_model_from_checkpoint(checkpoint):
     return model
 
 
+# Stratégies de gel disponibles pour --trainable-layers (ResNet18 seulement)
 TRAINABLE_LAYERS_CHOICES = ["all", "last-block"]
 
 # Cadence d'extraction des frames (confirmée par P1)
@@ -115,6 +154,9 @@ def horizon_metadata(horizon_frames, fps=FRAME_RATE_FPS):
 
 
 def count_trainable_parameters(model):
+    """Nombre de paramètres avec requires_grad=True (attendu : 11 178 051
+    pour ResNet18 entier, 8 395 267 pour last-block, 4 011 391 pour
+    EfficientNet-B0)."""
     return sum(
         p.numel()
         for p in model.parameters()
@@ -133,6 +175,7 @@ def set_trainable_layers(model, strategy):
             param.requires_grad = True
 
     elif strategy == "last-block":
+        # Tout geler d'abord, puis réactiver uniquement layer4 et fc
         for param in model.parameters():
             param.requires_grad = False
 
@@ -170,6 +213,13 @@ def set_frozen_batchnorm_eval(model):
 
 
 def run_epoch(model, loader, criterion, device, optimizer=None):
+    """Une passe complète sur `loader` ; renvoie loss, accuracy, macro-F1.
+
+    Avec un `optimizer`, c'est une époque d'entraînement (gradients activés,
+    poids mis à jour). Sans optimizer, c'est une évaluation (mode eval, aucun
+    gradient : Dropout/BatchNorm figés, aucun apprentissage sur la validation).
+    Cette fonction est partagée par les modèles statique et temporel.
+    """
     training = optimizer is not None
     model.train(training)
 
@@ -188,15 +238,18 @@ def run_epoch(model, loader, criterion, device, optimizer=None):
             labels = labels.to(device, non_blocking=True)
 
             if training:
-                optimizer.zero_grad()
+                optimizer.zero_grad()  # évite l'accumulation des gradients
 
+            # Logits bruts : CrossEntropyLoss applique elle-même le softmax
             logits = model(images)
             loss = criterion(logits, labels)
 
             if training:
-                loss.backward()
-                optimizer.step()
+                loss.backward()   # gradients
+                optimizer.step()  # mise à jour des poids
 
+            # Loss moyenne pondérée par la taille du batch (dernier batch
+            # éventuellement plus petit)
             total_loss += loss.item() * labels.size(0)
 
             predictions = logits.argmax(dim=1)
@@ -206,6 +259,8 @@ def run_epoch(model, loader, criterion, device, optimizer=None):
     return {
         "loss": total_loss / len(loader.dataset),
         "accuracy": accuracy_score(y_true, y_pred),
+        # Métrique principale de sélection : moyenne non pondérée des F1
+        # des 3 classes (insensible au déséquilibre STRAIGHT / virages).
         "macro_f1": f1_score(
             y_true, y_pred,
             labels=[0, 1, 2],
@@ -216,6 +271,7 @@ def run_epoch(model, loader, criterion, device, optimizer=None):
 
 
 def validate_args(args):
+    """Refuse les combinaisons d'options incohérentes (aucune silencieuse)."""
     if args.freeze_epochs < 0:
         raise ValueError("freeze-epochs doit être positif ou nul.")
 
@@ -247,16 +303,18 @@ def validate_args(args):
 
 
 def main(args):
+    """Exécute un entraînement complet selon les arguments de la CLI."""
     validate_args(args)
-    torch.manual_seed(42)
+    torch.manual_seed(42)  # graine fixe (pas de déterminisme bit à bit garanti)
 
     device = torch.device(
         "cuda" if torch.cuda.is_available() else "cpu"
     )
     print("Device:", device)
 
-    
+
     # Prétraitement sans augmentation pour la validation
+    # (Resize prend (hauteur, largeur))
     val_transform = transforms.Compose([
         transforms.Resize(tuple(args.input_size)),
         transforms.ToTensor(),
@@ -265,6 +323,9 @@ def main(args):
 
     # Prétraitement pour l'entraînement
     if args.augmentation:
+        # Pas de flip horizontal : il faudrait échanger LEFT et RIGHT et
+        # il inverserait le HUD ; seules des augmentations photométriques
+        # sont utilisées.
         train_transform = transforms.Compose([
             transforms.Resize(tuple(args.input_size)),
 
@@ -309,6 +370,7 @@ def main(args):
         train_dataset.rows + val_dataset.rows
     )
 
+    # Garde-fou optionnel : l'horizon déclaré doit être celui du CSV
     if (
         args.horizon_frames is not None
         and args.horizon_frames != horizon_frames
@@ -333,7 +395,10 @@ def main(args):
             "Fuite de données : vidéo présente dans train et val."
         )
 
-    
+
+    # shuffle uniquement pour le train ; workers persistants pour éviter de
+    # relancer les processus à chaque époque (garde `__main__` requise sous
+    # Windows).
     train_loader = DataLoader(
         train_dataset,
         batch_size=args.batch_size,
@@ -380,6 +445,7 @@ def main(args):
         total = len(train_dataset)
         num_classes = len(class_names)
 
+        # Poids w_c = N / (K * N_c), calculés sur le train uniquement
         class_weight_values = [
             total / (num_classes * counts[name])
             for name in class_names
@@ -440,6 +506,7 @@ def main(args):
     }
 
     if args.freeze_epochs > 0:
+        # Fine-tuning progressif (E3) : phase 1 = tête seule.
         # Geler le backbone
         for param in model.parameters():
             param.requires_grad = False
@@ -477,6 +544,8 @@ def main(args):
 
     for epoch in range(1, args.epochs + 1):
 
+        # Phase 2 du fine-tuning progressif : dégel complet avec un LR
+        # divisé par 10 (nouvel optimiseur sur tous les paramètres).
         if args.freeze_epochs > 0 and epoch == args.freeze_epochs + 1:
             print("Déblocage du backbone ResNet18")
 
@@ -493,6 +562,7 @@ def main(args):
                 weight_decay=1e-4,
             )
 
+        # Époque d'entraînement puis évaluation sur la validation
         train_metrics = run_epoch(
             model, train_loader, criterion, device, optimizer
         )
@@ -526,7 +596,9 @@ def main(args):
         print("Train:", train_metrics)
         print("Val:  ", val_metrics)
 
-        # Sauvegarde du meilleur checkpoint
+        # Sauvegarde du meilleur checkpoint : une amélioration inférieure à
+        # `min_delta` n'est pas comptée (et incrémente la patience). Le
+        # dernier état du modèle n'est donc pas forcément le meilleur.
         if val_metrics["macro_f1"] > best_f1 + args.min_delta:
             best_f1 = val_metrics["macro_f1"]
             epochs_without_improvement = 0

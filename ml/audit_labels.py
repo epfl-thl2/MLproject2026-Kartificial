@@ -47,6 +47,7 @@ MAX_RANGE_FRAMES = 15
 
 
 def check_split(split):
+    """Refuse tout split autre que train/val (le test ne s'audite pas)."""
     if split not in ALLOWED_SPLITS:
         raise ValueError(
             f"Split '{split}' interdit : seuls {ALLOWED_SPLITS} sont "
@@ -55,6 +56,7 @@ def check_split(split):
 
 
 def frame_index(row):
+    """Indice de frame (suffixe numérique du nom de fichier) d'une ligne CSV."""
     return MarioKartSequenceDataset.frame_index(row["image_path"])
 
 
@@ -133,6 +135,10 @@ def select_errors(candidates, per_class):
 
 
 def select_range(groups, video, start, end):
+    """Valide une plage de frames contiguës et renvoie la clé (vidéo, piste).
+
+    Refuse une plage inversée, trop longue ou contenant des frames absentes.
+    """
     if end < start:
         raise ValueError("FIN doit être >= DEBUT")
     if end - start + 1 > MAX_RANGE_FRAMES:
@@ -155,6 +161,7 @@ def context_cells(groups, key, first, last):
 
 
 def get_font(size):
+    """Police par défaut de Pillow à la taille voulue (sans fichier externe)."""
     try:
         return ImageFont.load_default(size=size)
     except TypeError:                      # anciennes versions de Pillow
@@ -260,12 +267,14 @@ def model_candidates(args, groups):
 
 
 def main(args):
+    """Sélectionne les cas selon le mode, dessine les planches, écrit le manifeste."""
     check_split(args.split)
     groups = load_groups(args.csv, args.split)
     out_dir = Path(args.out_dir or f"runs/audit_{args.split}_{args.mode}")
     manifest = []
     sheets = []
 
+    # 1. Choix des cas à auditer selon le mode
     if args.mode == "random":
         cases = select_random(groups, args.per_class, args.seed)
     elif args.mode == "errors":
@@ -280,6 +289,7 @@ def main(args):
         cases = [{"key": key, "index": start, "label": groups[key][start]["label"],
                   "range": (start, end)}]
 
+    # 2. Une planche par cas : frame auditée + voisines du même circuit
     for n, case in enumerate(cases, 1):
         key, idx = case["key"], case["index"]
         start, end = case.get("range", (idx, idx))
@@ -299,6 +309,7 @@ def main(args):
                      extras=extras)
         sheets.append(name)
 
+        # Ligne du manifeste : verdict/corrected_label/notes à remplir à la main
         manifest.append({
             "case_id": n, "mode": args.mode, "split": args.split,
             "image_path": groups[key][idx]["image_path"],

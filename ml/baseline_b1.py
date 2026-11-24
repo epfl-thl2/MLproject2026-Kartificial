@@ -1,4 +1,17 @@
+"""Baseline B1 : régression logistique sur pixels gris aplatis.
 
+Rôle : une baseline « classique » sans réseau convolutif ni transfert
+d'apprentissage. Chaque image est réduite à 64 x 36 pixels en niveaux de gris
+puis aplatie en un vecteur de 2 304 valeurs ; un `StandardScaler` suivi d'une
+`LogisticRegression` (classes rééquilibrées) prédit la direction. Si un CNN ne
+fait pas nettement mieux que B1, il n'exploite pas la structure spatiale.
+
+Résultat connu (sous-ensemble 1k/300/300) : accuracy 0,387, macro-F1 ~0,31.
+B1 n'a pas été recalculé sur le dataset complet.
+
+Utilisation :
+    python -m ml.baseline_b1 --csv data/subsets/local_v1.csv --root "$root"
+"""
 import argparse
 from pathlib import Path
 
@@ -20,13 +33,15 @@ def extract_features(image_path):
     """Transforme une image en vecteur de pixels."""
     with Image.open(image_path) as img:
         img = img.convert("L")  # Niveaux de gris
-        img = img.resize((64, 36))
+        img = img.resize((64, 36))  # largeur 64, hauteur 36
+        # Valeurs ramenées dans [0, 1]
         pixels = np.asarray(img, dtype=np.float32) / 255.0
 
     return pixels.flatten()
 
 
 def run_baseline_b1(csv_path, root_dir):
+    """Entraîne B1 sur le train et l'évalue sur la validation."""
     rows = load_data(csv_path)
 
     train = [r for r in rows if r["split"] == "train"]
@@ -42,6 +57,7 @@ def run_baseline_b1(csv_path, root_dir):
     if train_ids & val_ids:
         raise ValueError("Même vidéo présente en train et val.")
 
+    # Contrôles de validité des labels
     if set(r["label"] for r in train) - set(LABELS):
         raise ValueError("Labels inconnus dans train.")
 
@@ -53,6 +69,7 @@ def run_baseline_b1(csv_path, root_dir):
 
     root = Path(root_dir)
 
+    # Matrices de caractéristiques : une ligne par image
     X_train = np.array([
         extract_features(root / r["image_path"]) for r in train
     ])
@@ -63,6 +80,9 @@ def run_baseline_b1(csv_path, root_dir):
     ])
     y_val = [r["label"] for r in val]
 
+    # Standardisation (moyenne 0, variance 1 par pixel, apprise sur le train)
+    # puis régression logistique ; class_weight="balanced" compense le
+    # déséquilibre STRAIGHT / virages.
     model = make_pipeline(
         StandardScaler(),
         LogisticRegression(max_iter=1000, class_weight="balanced"),

@@ -1,4 +1,22 @@
+"""Mesure de latence du predictor statique (`MarioKartPredictor`).
 
+Rôle : estimer le temps d'une prédiction image -> scores (prétraitement,
+transfert, forward, softmax) une fois le modèle chargé. Le chargement du
+modèle est chronométré à part. La mesure comporte un warm-up (20 appels) et
+des `torch.cuda.synchronize()` avant/après chaque appel, car les opérations
+CUDA sont asynchrones : sans cela, on chronométrerait seulement le lancement
+des noyaux GPU.
+
+Limites : la mesure exclut le décodage d'une nouvelle image, la capture
+caméra, le réseau, la file d'attente, le Decision Engine et la synthèse
+vocale ; elle ne représente ni un iPhone ni le modèle temporel. Le chiffre
+connu (~5 ms/image) vient de l'ancien checkpoint 5k sur RTX 4090 Laptop et
+doit être refait sur le checkpoint et le matériel réellement déployés.
+
+Utilisation :
+    python -m ml.benchmark --checkpoint runs/full_v1_baseline/best_model.pt \
+      --image "$root\\images\\ghosts_mushroom_cup\\ghosts_00229.jpg" --runs 100
+"""
 import argparse
 import math
 import statistics
@@ -17,6 +35,7 @@ def synchronize(device):
 
 
 def main(args):
+    """Charge le modèle, fait le warm-up, mesure `args.runs` prédictions."""
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     print("Device:", device)
@@ -34,13 +53,14 @@ def main(args):
 
     print(f"Chargement : {loading_time:.3f} s")
 
-    # Charger l'image une seule fois
+    # Charger l'image une seule fois : on ne mesure pas la lecture disque
     with Image.open(args.image) as img:
         image = img.convert("RGB")
 
     image.load()
 
     # Warm-up : stabiliser les premières prédictions
+    # (initialisation cuDNN, allocations mémoire)
     for _ in range(20):
         predictor.predict(image, timestamp_s=0.0)
 
@@ -66,6 +86,7 @@ def main(args):
 
         durations_ms.append(elapsed_ms)
 
+    # Statistiques : le P95 est un rang « nearest-rank » (ceil(0,95 n) - 1)
     sorted_times = sorted(durations_ms)
 
     median_ms = statistics.median(durations_ms)
@@ -82,6 +103,7 @@ def main(args):
     print(f"Min         : {min(durations_ms):.2f} ms")
     print(f"Max         : {max(durations_ms):.2f} ms")
 
+    # Débit déduit de la médiane : indicatif, pas un débit garanti
     print(
         f"Débit théorique : {1000 / median_ms:.1f} FPS"
     )

@@ -1,4 +1,21 @@
+"""Prédictions du modèle statique sur une séquence de frames ordonnées.
 
+Rôle : passer un dossier de frames consécutives dans `MarioKartPredictor` et
+exporter (1) un fichier JSONL au format exact attendu par P3 (une ligne =
+5 champs : timestamp_s, left, straight, right, checkpoint) et (2) un CSV
+d'analyse (indice, chemin, scores, classe argmax). Il sert à observer la
+stabilité des prédictions dans le temps (oscillations, changements de classe).
+
+Les frames sont triées par leur suffixe numérique ; le temps relatif est
+(indice - premier indice) / fps, donc `--fps` doit être la vraie cadence
+d'extraction (5 FPS confirmé). Aucun lissage n'est appliqué ici : le filtrage
+temporel des instructions relève du Decision Engine de P3.
+
+Utilisation :
+    python -m ml.predict_sequence --checkpoint runs/full_v1_baseline/best_model.pt \
+      --frames-dir "$root\\images\\ghosts_special_cup" --fps 5 --limit 150 \
+      --out runs/sequence/special_cup.jsonl
+"""
 import argparse
 import csv
 import json
@@ -11,6 +28,7 @@ from PIL import Image
 from ml.predict import MarioKartPredictor
 
 
+# Extensions d'image acceptées dans le dossier de frames
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
 
@@ -27,6 +45,8 @@ def frame_index(path):
 
 
 def main(args):
+    """Prédit sur la tranche de frames choisie et exporte JSONL + CSV."""
+    # Validation des arguments numériques
     if args.fps <= 0:
         raise ValueError("--fps doit être positif")
     if args.start < 0 or args.limit <= 0:
@@ -37,6 +57,7 @@ def main(args):
     frames_dir = Path(args.frames_dir)
 
     # Récupérer les images dans l'ordre chronologique
+    # (tri numérique : 2 avant 10, contrairement au tri alphabétique)
     frames = sorted(
         [
             p for p in frames_dir.iterdir()
@@ -48,6 +69,7 @@ def main(args):
     if not frames:
         raise ValueError("Aucune image trouvée")
 
+    # Tranche [start, start + limit*step) avec un pas de `step` frames
     frames = frames[
         args.start:args.start + args.limit * args.step:args.step
     ]
@@ -66,6 +88,7 @@ def main(args):
     output = Path(args.out)
     output.parent.mkdir(parents=True, exist_ok=True)
 
+    # Le CSV d'analyse est écrit à côté du JSONL (même nom, extension .csv)
     review_path = output.with_suffix(".csv")
 
     results = []
@@ -94,6 +117,7 @@ def main(args):
             "RIGHT": result["right"],
         }
 
+        # Classe prédite = score maximal
         predicted_label = max(scores, key=scores.get)
 
         review_rows.append({
@@ -127,6 +151,8 @@ def main(args):
 
     labels = [r["predicted_label"] for r in review_rows]
 
+    # Un changement de classe n'est pas forcément une erreur : à comparer
+    # aux vrais labels avant toute conclusion sur la stabilité.
     changes = sum(
         labels[i] != labels[i - 1]
         for i in range(1, len(labels))

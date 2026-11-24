@@ -41,10 +41,12 @@ EXTRA_COLUMNS = [
 
 
 def frame_index(image_path):
+    """Indice de frame (suffixe numérique du nom de fichier)."""
     return MarioKartSequenceDataset.frame_index(image_path)
 
 
 def check_splits(splits):
+    """Refuse tout split autre que train/val (le test reste intact)."""
     for split in splits:
         if split not in ALLOWED_SPLITS:
             raise ValueError(
@@ -189,6 +191,9 @@ def verify_future_rows(out_rows, source_rows, horizon):
 
 
 def compute_stats(source_rows, out_rows, dropped, horizon):
+    """Statistiques par split : effectifs conservés/rejetés, distributions des
+    labels actuel et cible, taux de changement (global et par classe) et
+    matrice de transition actuel -> futur."""
     stats = {"horizon_frames": horizon, "splits": {}}
 
     for split in sorted({r["split"] for r in source_rows}):
@@ -235,6 +240,7 @@ def compute_stats(source_rows, out_rows, dropped, horizon):
 
 
 def print_stats(stats):
+    """Affiche les statistiques calculées par `compute_stats`."""
     h = stats["horizon_frames"]
     print(f"\n=== Horizon {h} frames ({h / 5:.1f} s à 5 FPS) ===")
 
@@ -259,6 +265,7 @@ def print_stats(stats):
 
 
 def main(args):
+    """Génère le CSV anticipatif, le vérifie, écrit CSV + statistiques."""
     check_splits(args.splits)
 
     source = Path(args.csv)
@@ -279,6 +286,7 @@ def main(args):
     if "piste" not in fieldnames:
         raise ValueError("Le CSV source doit contenir la colonne piste.")
 
+    # Génération puis re-vérification indépendante avant toute écriture
     out_rows, dropped = generate_future_rows(rows, args.horizon_frames)
     verify_future_rows(out_rows, rows, args.horizon_frames)
 
