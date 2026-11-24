@@ -51,6 +51,34 @@ def subset_accuracy(y_true, y_pred, mask):
     }
 
 
+def transition_metrics(y_true, y_pred, y_current):
+    """Résultats par type de transition (label actuel -> label futur).
+
+    Pour chaque paire a -> b (a != b) : nombre d'exemples, accuracy
+    (prédiction == b), répartition des prédictions et part des
+    prédictions restées sur le label actuel a (anticipation manquée).
+    """
+    result = {}
+
+    for a, current in enumerate(CLASSES):
+        for b, future in enumerate(CLASSES):
+            if a == b:
+                continue
+
+            mask = (y_current == a) & (y_true == b)
+            n = int(mask.sum())
+            predicted = [int((y_pred[mask] == c).sum()) for c in range(3)]
+
+            result[f"{current}->{future}"] = {
+                "n": n,
+                "accuracy": predicted[b] / n if n else None,
+                "predicted_as": dict(zip(CLASSES, predicted)),
+                "kept_current_label": predicted[a] / n if n else None,
+            }
+
+    return result
+
+
 def anticipation_metrics(y_true, y_pred, y_current, pistes):
     """Métriques globales, stables/transitions et par piste."""
     y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
@@ -64,6 +92,7 @@ def anticipation_metrics(y_true, y_pred, y_current, pistes):
     result["accuracy_vs_current_label"] = float(
         (y_current == y_pred).mean()
     )
+    result["transitions"] = transition_metrics(y_true, y_pred, y_current)
 
     result["per_piste"] = {}
 
@@ -236,6 +265,23 @@ def main(args):
         for c, row in zip(CLASSES, r["confusion_matrix"]):
             print(f"  {c:<9}{row}")
 
+    print("\n=== Transitions (label actuel -> label futur) ===")
+    names = list(results)
+    print(f"{'transition':<20}{'n':>6}  " + "".join(
+        f"{n[:18]:>26}" for n in names))
+    print(f"{'':<26}  " + "".join(
+        f"{'acc  | gardé actuel':>26}" for _ in names))
+
+    for pair, t in results[names[0]]["transitions"].items():
+        cells = []
+        for n in names:
+            v = results[n]["transitions"][pair]
+            acc = "n/a" if v["accuracy"] is None else f"{v['accuracy']:.3f}"
+            kept = ("n/a" if v["kept_current_label"] is None
+                    else f"{v['kept_current_label']:.3f}")
+            cells.append(f"{acc} | {kept}")
+        print(f"{pair:<20}{t['n']:>6}  " + "".join(f"{c:>26}" for c in cells))
+
     print("\n=== Par piste (accuracy / macro-F1 classes présentes) ===")
     names = list(results)
     print(f"{'piste':<30}{'n':>6}" + "".join(f"{n[:14]:>16}" for n in names))
@@ -301,6 +347,17 @@ def main(args):
          "pred_RIGHT"],
         [[n, c] + row for n, r in results.items()
          for c, row in zip(CLASSES, r["confusion_matrix"])],
+    )
+
+    write_csv(
+        out_dir / "transitions.csv",
+        ["predictor", "current_label", "future_label", "n", "accuracy",
+         "pred_LEFT", "pred_STRAIGHT", "pred_RIGHT", "kept_current_label"],
+        [[n, pair.split("->")[0], pair.split("->")[1], t["n"],
+          t["accuracy"], t["predicted_as"]["LEFT"],
+          t["predicted_as"]["STRAIGHT"], t["predicted_as"]["RIGHT"],
+          t["kept_current_label"]]
+         for n, r in results.items() for pair, t in r["transitions"].items()],
     )
 
     write_csv(

@@ -50,6 +50,29 @@ class AnticipationMetricsTests(unittest.TestCase):
         )
         self.assertEqual(m["transition"], {"n": 0, "accuracy": None})
 
+    def test_transition_pairs(self):
+        t = self.metrics(self.pred)["transitions"]
+        # idx 2 : STRAIGHT -> RIGHT (prédit RIGHT) ; idx 4 : LEFT -> STRAIGHT
+        self.assertEqual(t["STRAIGHT->RIGHT"]["n"], 1)
+        self.assertEqual(t["STRAIGHT->RIGHT"]["accuracy"], 1.0)
+        self.assertEqual(t["STRAIGHT->RIGHT"]["kept_current_label"], 0.0)
+        self.assertEqual(t["LEFT->STRAIGHT"]["n"], 1)
+        self.assertEqual(t["STRAIGHT->LEFT"],
+                         {"n": 0, "accuracy": None,
+                          "predicted_as": {"LEFT": 0, "STRAIGHT": 0, "RIGHT": 0},
+                          "kept_current_label": None})
+        self.assertEqual(
+            sum(v["n"] for v in t.values()),
+            self.metrics(self.pred)["transition"]["n"],
+        )
+
+    def test_oracle_never_gets_a_transition_right(self):
+        t = self.metrics(self.current.copy())["transitions"]
+        for v in t.values():
+            if v["n"]:
+                self.assertEqual(v["accuracy"], 0.0)
+                self.assertEqual(v["kept_current_label"], 1.0)
+
     def test_confusion_matrix_and_counts(self):
         m = self.metrics(self.pred)
         self.assertEqual(sum(map(sum, m["confusion_matrix"])), 6)
