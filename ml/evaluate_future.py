@@ -33,7 +33,11 @@ from torchvision import transforms
 from ml.baseline_persistence import scores
 from ml.compare_temporal import macro_f1_present, parse_named_checkpoint
 from ml.dataset import LABEL_TO_ID, MarioKartDataset
-from ml.train import FRAME_RATE_FPS, create_model, detect_horizon
+from ml.train import (
+    FRAME_RATE_FPS,
+    create_model_from_checkpoint,
+    detect_horizon,
+)
 
 CLASSES = ["LEFT", "STRAIGHT", "RIGHT"]
 CHECK_KEYS = ["input_size", "mean", "std", "label_to_id"]
@@ -116,11 +120,8 @@ def anticipation_metrics(y_true, y_pred, y_current, pistes):
 def load_static_model(path, device):
     checkpoint = torch.load(path, map_location=device, weights_only=True)
 
-    if checkpoint.get("architecture") == "temporal_resnet18":
-        raise ValueError(f"{path} : modèle temporel non supporté ici.")
-
-    model = create_model(pretrained=False)
-    model.load_state_dict(checkpoint["model_state"])
+    # Lève une erreur pour un modèle temporel (non supporté ici)
+    model = create_model_from_checkpoint(checkpoint)
 
     return checkpoint, model.to(device).eval()
 

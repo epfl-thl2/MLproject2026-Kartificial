@@ -180,7 +180,9 @@ class GradientAndUpdateTests(unittest.TestCase):
 class ArgumentValidationTests(unittest.TestCase):
 
     def args(self, **kwargs):
-        base = dict(freeze_epochs=0, trainable_layers="all")
+        base = dict(
+            freeze_epochs=0, trainable_layers="all", architecture="resnet18"
+        )
         base.update(kwargs)
         return argparse.Namespace(**base)
 

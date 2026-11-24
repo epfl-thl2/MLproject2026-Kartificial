@@ -20,18 +20,62 @@ MEAN = [0.485, 0.456, 0.406]
 STD = [0.229, 0.224, 0.225]
 
 
-def create_model(pretrained=True):
-    weights = (
-        models.ResNet18_Weights.DEFAULT
-        if pretrained else None
-    )
+ARCHITECTURES = ["resnet18", "efficientnet_b0"]
 
-    model = models.resnet18(weights=weights)
 
-    # ResNet18 prédit normalement 1000 classes.
-    # On remplace sa dernière couche par 3 sorties.
-    num_features = model.fc.in_features
-    model.fc = nn.Linear(num_features, 3)
+def create_model(pretrained=True, architecture="resnet18"):
+    if architecture == "resnet18":
+        weights = (
+            models.ResNet18_Weights.DEFAULT
+            if pretrained else None
+        )
+
+        model = models.resnet18(weights=weights)
+
+        # ResNet18 prédit normalement 1000 classes.
+        # On remplace sa dernière couche par 3 sorties.
+        num_features = model.fc.in_features
+        model.fc = nn.Linear(num_features, 3)
+
+    elif architecture == "efficientnet_b0":
+        weights = (
+            models.EfficientNet_B0_Weights.DEFAULT
+            if pretrained else None
+        )
+
+        model = models.efficientnet_b0(weights=weights)
+
+        # classifier = Dropout(p=0.2) puis Linear(1280, 1000).
+        # On garde le Dropout (propre à l'architecture) et on remplace
+        # uniquement la couche linéaire par 3 sorties.
+        num_features = model.classifier[1].in_features
+        model.classifier[1] = nn.Linear(num_features, 3)
+
+    else:
+        raise ValueError(
+            f"Architecture inconnue : {architecture} "
+            f"(choix : {ARCHITECTURES})"
+        )
+
+    return model
+
+
+def create_model_from_checkpoint(checkpoint):
+    """Reconstruit un modèle statique (poids chargés, sans téléchargement).
+
+    Les anciens checkpoints n'ont pas de clé `architecture` : ils sont
+    des ResNet18. Les checkpoints temporels ne sont pas supportés ici.
+    """
+    architecture = checkpoint.get("architecture", "resnet18")
+
+    if architecture not in ARCHITECTURES:
+        raise ValueError(
+            f"Architecture non supportée comme modèle statique : "
+            f"{architecture}"
+        )
+
+    model = create_model(pretrained=False, architecture=architecture)
+    model.load_state_dict(checkpoint["model_state"])
 
     return model
 
@@ -177,6 +221,22 @@ def validate_args(args):
 
     # Deux stratégies de gel distinctes : ne pas les combiner
     # silencieusement (--freeze-epochs dégèle TOUT le réseau).
+    # Ces deux options s'appuient sur la structure de ResNet18
+    # (model.fc, model.layer4) : elles n'existent pas pour EfficientNet.
+    if args.architecture != "resnet18":
+        if args.freeze_epochs > 0:
+            raise ValueError(
+                "--freeze-epochs est spécifique à ResNet18 "
+                f"(incompatible avec --architecture {args.architecture})."
+            )
+
+        if args.trainable_layers != "all":
+            raise ValueError(
+                f"--trainable-layers {args.trainable_layers} est "
+                "spécifique à ResNet18 (incompatible avec "
+                f"--architecture {args.architecture})."
+            )
+
     if args.trainable_layers != "all" and args.freeze_epochs > 0:
         raise ValueError(
             "--trainable-layers "
@@ -294,7 +354,8 @@ def main(args):
 
 
     model = create_model(
-        pretrained=not args.no_pretrained
+        pretrained=not args.no_pretrained,
+        architecture=args.architecture,
     ).to(device)
 
     # Stratégie de fine-tuning ("all" = comportement historique)
@@ -345,7 +406,8 @@ def main(args):
 
     # Configuration reproductible de l'expérience
     config = {
-        "model": "resnet18",
+        "model": args.architecture,
+        "architecture": args.architecture,
         "pretrained": not args.no_pretrained,
         "dataset_csv": args.csv,
         "dataset_root": args.root,
@@ -470,6 +532,7 @@ def main(args):
             epochs_without_improvement = 0
 
             torch.save({
+                "architecture": args.architecture,
                 "model_state": model.state_dict(),
                 "label_to_id": LABEL_TO_ID,
                 "epoch": epoch,
@@ -522,6 +585,14 @@ if __name__ == "__main__":
         "--freeze-epochs",
         type=int,
         default=0,
+    )
+    parser.add_argument(
+        "--architecture",
+        choices=ARCHITECTURES,
+        default="resnet18",
+        help="resnet18 (défaut) ou efficientnet_b0 (poids ImageNet). "
+             "--freeze-epochs et --trainable-layers sont réservés "
+             "à resnet18.",
     )
     parser.add_argument(
         "--trainable-layers",

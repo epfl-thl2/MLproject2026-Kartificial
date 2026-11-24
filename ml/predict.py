@@ -7,7 +7,7 @@ import torch
 from PIL import Image
 from torchvision import transforms
 
-from ml.train import create_model
+from ml.train import create_model_from_checkpoint
 
 
 class MarioKartPredictor:
@@ -34,10 +34,7 @@ class MarioKartPredictor:
             checkpoint.get("input_size", [224, 224])
         )
 
-        self.model = create_model(pretrained=False)
-        self.model.load_state_dict(
-            checkpoint["model_state"]
-        )
+        self.model = create_model_from_checkpoint(checkpoint)
         self.model.to(self.device)
         self.model.eval()
 

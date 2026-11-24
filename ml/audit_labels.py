@@ -223,7 +223,7 @@ def model_candidates(args, groups):
     from torchvision import transforms
 
     from ml.dataset import MarioKartDataset
-    from ml.train import create_model
+    from ml.train import create_model_from_checkpoint
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ckpt = torch.load(args.checkpoint, map_location=device,
@@ -236,8 +236,7 @@ def model_candidates(args, groups):
     ])
     dataset = MarioKartDataset(args.csv, args.root, args.split, transform)
 
-    model = create_model(pretrained=False)
-    model.load_state_dict(ckpt["model_state"])
+    model = create_model_from_checkpoint(ckpt)
     model.to(device).eval()
 
     probs = []

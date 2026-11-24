@@ -28,7 +28,7 @@ from torchvision import transforms
 from ml.evaluate_temporal import CLASSES, get_frame_stride, report
 from ml.sequence_dataset import MarioKartSequenceDataset
 from ml.temporal_model import TemporalResNet18
-from ml.train import create_model
+from ml.train import create_model_from_checkpoint
 
 CHECK_KEYS = ["input_size", "mean", "std", "label_to_id"]
 
@@ -153,8 +153,7 @@ def main(args):
         args.baseline, map_location=device, weights_only=True
     )
 
-    baseline_model = create_model(pretrained=False)
-    baseline_model.load_state_dict(baseline_checkpoint["model_state"])
+    baseline_model = create_model_from_checkpoint(baseline_checkpoint)
     baseline_model.to(device).eval()
 
     info = {

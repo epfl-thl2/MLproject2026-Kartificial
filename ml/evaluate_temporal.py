@@ -16,7 +16,7 @@ from sklearn.metrics import (
 
 from ml.sequence_dataset import MarioKartSequenceDataset
 from ml.temporal_model import TemporalResNet18
-from ml.train import create_model, MEAN, STD
+from ml.train import create_model_from_checkpoint, MEAN, STD
 
 
 CLASSES = ["LEFT", "STRAIGHT", "RIGHT"]
@@ -159,11 +159,7 @@ def main(args):
     temporal_model.eval()
 
     # 4. Reconstruire E0
-    baseline_model = create_model(pretrained=False)
-
-    baseline_model.load_state_dict(
-        baseline_checkpoint["model_state"]
-    )
+    baseline_model = create_model_from_checkpoint(baseline_checkpoint)
 
     baseline_model.to(device)
     baseline_model.eval()

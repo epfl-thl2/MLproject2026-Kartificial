@@ -12,7 +12,12 @@ from sklearn.metrics import (
 )
 
 from ml.dataset import MarioKartDataset
-from ml.train import create_model, detect_horizon, MEAN, STD
+from ml.train import (
+    create_model_from_checkpoint,
+    detect_horizon,
+    MEAN,
+    STD,
+)
 
 
 def main(args):
@@ -55,8 +60,7 @@ def main(args):
 
     # Pas besoin de télécharger les poids préentraînés :
     # le checkpoint contient les paramètres du modèle.
-    model = create_model(pretrained=False).to(device)
-    model.load_state_dict(checkpoint["model_state"])
+    model = create_model_from_checkpoint(checkpoint).to(device)
     model.eval()
 
     y_true = []
@@ -75,6 +79,7 @@ def main(args):
     class_names = ["LEFT", "STRAIGHT", "RIGHT"]
 
     print("Checkpoint époque :", checkpoint["epoch"])
+    print("Architecture :", checkpoint.get("architecture", "resnet18"))
 
     # Éviter de confondre modèle immédiat et modèle anticipatif
     model_horizon = checkpoint.get("horizon_frames", 0)
