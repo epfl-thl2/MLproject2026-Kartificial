@@ -53,7 +53,7 @@ STD = [0.229, 0.224, 0.225]
 
 
 # Architectures supportées par --architecture (resnet18 par défaut)
-ARCHITECTURES = ["resnet18", "efficientnet_b0"]
+ARCHITECTURES = ["resnet18", "resnet18_spatial", "efficientnet_b0"]
 
 
 def create_model(pretrained=True, architecture="resnet18"):
@@ -62,7 +62,7 @@ def create_model(pretrained=True, architecture="resnet18"):
     Les poids ImageNet ne sont téléchargés que si `pretrained=True`. Remplacer
     la dernière couche ne gèle PAS le backbone : tout reste entraînable.
     """
-    if architecture == "resnet18":
+    if architecture in ("resnet18", "resnet18_spatial"):
         weights = (
             models.ResNet18_Weights.DEFAULT
             if pretrained else None
@@ -73,6 +73,9 @@ def create_model(pretrained=True, architecture="resnet18"):
         # ResNet18 prédit normalement 1000 classes.
         # On remplace sa dernière couche par 3 sorties.
         num_features = model.fc.in_features
+        if architecture == "resnet18_spatial":
+            model.avgpool = nn.AdaptiveAvgPool2d((2, 3))
+            num_features *= 6
         model.fc = nn.Linear(num_features, 3)
 
     elif architecture == "efficientnet_b0":
@@ -662,7 +665,7 @@ if __name__ == "__main__":
         "--architecture",
         choices=ARCHITECTURES,
         default="resnet18",
-        help="resnet18 (défaut) ou efficientnet_b0 (poids ImageNet). "
+        help="resnet18 (défaut), resnet18_spatial (grille 2×3) ou efficientnet_b0. "
              "--freeze-epochs et --trainable-layers sont réservés "
              "à resnet18.",
     )

@@ -29,6 +29,7 @@ import torch
 from PIL import Image
 from torchvision import transforms
 
+from ml.kart_mask import mask_rgb_image
 from ml.train import create_model_from_checkpoint
 
 
@@ -61,6 +62,9 @@ class MarioKartPredictor:
             map_location="cpu",
             weights_only=True,
         )
+        self.mask_kart = checkpoint.get("mask_kart", False)
+        if self.mask_kart is not True and self.mask_kart is not False:
+            raise ValueError(f"Masque de kart non supporté : {self.mask_kart!r}")
         # Anciens checkpoints : taille 224x224 par défaut
         input_size = tuple(
             checkpoint.get("input_size", [224, 224])
@@ -93,14 +97,17 @@ class MarioKartPredictor:
         ])
 
     @torch.inference_mode()
-    def predict(self, image, timestamp_s):
+    def predict(self, image, timestamp_s, video="ghosts"):
         """
         image: image PIL
         timestamp_s: temps de la frame en secondes
+        video: identifiant de la vidéo source pour choisir le masque
 
         Retourne un dictionnaire compatible avec P3.
         """
         image = image.convert("RGB")
+        if self.mask_kart:
+            image = mask_rgb_image(image, video)
 
         # [C,H,W] -> [1,C,H,W] : un batch d'une seule image
         tensor = self.transform(image)
@@ -134,6 +141,7 @@ if __name__ == "__main__":
 
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--image", required=True)
+    parser.add_argument("--video", help="Identifiant de la vidéo source pour le masque.")
     parser.add_argument("--timestamp-s", type=float, required=True)
     parser.add_argument(
         "--checkpoint-id",
@@ -151,6 +159,7 @@ if __name__ == "__main__":
         result = predictor.predict(
             image,
             timestamp_s=args.timestamp_s,
+            video=args.video or Path(args.image).parent.name,
         )
 
     print(json.dumps(result, indent=2))

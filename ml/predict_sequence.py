@@ -107,6 +107,7 @@ def main(args):
             result = predictor.predict(
                 image=img,
                 timestamp_s=timestamp_s,
+                video=image_path.parent.name,
             )
 
         results.append(result)

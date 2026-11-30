@@ -19,17 +19,14 @@ Caméra / frame du jeu -> prétraitement -> modèle ML (P2) -> scores JSON
 ## Ce que fait la partie ML
 
 Classification de la direction en **3 classes** : `LEFT` (0), `STRAIGHT` (1),
-`RIGHT` (2), à partir d'une image (ou d'une courte séquence). Le label est la
-direction à prendre **à l'instant de l'image**. Les frames sont extraites à
-**5 FPS**.
+`RIGHT` (2), à partir d'une image (ou d'une courte séquence). Pour la v3,
+P1 déduit le label de la trajectoire à venir sur la minimap. Le modèle reçoit
+l'image courante. Les frames sont extraites à **5 FPS**.
 
-**Meilleur résultat actuel (direction immédiate, validation) :** ResNet18
-statique préentraîné ImageNet (**E0**) — accuracy 0,6406, macro-F1 0,5969.
-Plusieurs variantes (augmentation, pondération, gel de couches, modèle temporel,
-EfficientNet-B0, cible anticipative) ont été testées sans le dépasser.
-**Le comparatif complet, le protocole et toutes les commandes sont dans
-[`docs/ML_EXPERIMENTS.md`](docs/ML_EXPERIMENTS.md).** Aucun modèle final n'est
-encore sélectionné et le split test n'a jamais été utilisé.
+**Modèle de référence pour la démo** — ResNet18 spatial v3, graine 45.
+Son checkpoint est disponible dans [`models/`](models/README.md), avec la
+commande d'inférence et les résultats v3. Les expériences antérieures sur
+le dataset v1 sont documentées dans [`docs/ML_EXPERIMENTS.md`](docs/ML_EXPERIMENTS.md).
 
 ## Structure du dépôt
 
