@@ -70,6 +70,6 @@
   "training_started": false,
   "image_cli": "Passed on a frame of the authorized historical validation demo",
   "video_cli": "Passed on 1 s of the authorized historical validation demo, 5 predictions and silent H.264 MP4",
-  "portable_unit_tests_passed": 6,
+  "portable_unit_tests_passed": 7,
   "official_source_and_backbone_verified_after_fresh_download": true
 }

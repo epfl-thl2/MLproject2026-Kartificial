@@ -82,8 +82,11 @@ def main():
         w.writerow(["frame", "segment", "angle", "label"])
         w.writerows(out)
     labs = [r[3] for r in out if r[3] != "NA"]
-    for c in ("gauche", "tout_droit", "droite"):
-        print(f"{c:11s} {labs.count(c):5d} ({100 * labs.count(c) / len(labs):.0f} %)")
+    if labs:
+        for c in ("gauche", "tout_droit", "droite"):
+            print(f"{c:11s} {labs.count(c):5d} ({100 * labs.count(c) / len(labs):.0f} %)")
+    else:
+        print("Aucun label valide. Vérifier la durée et la qualité du suivi.")
     print(f"Écrit : {args.prepared_dir / 'minimap_labels.csv'}")
 
 

@@ -1,11 +1,17 @@
 """Fast D3 regression tests requiring no dataset, GPU or downloads."""
 
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 import torch
 
 from .evaluate import metrics
+from .labels import main as p1_labels
 from .model import D3, combine, spatial_pool
 from .preprocess import preprocess_crop
 from .train import soft3
@@ -51,6 +57,14 @@ class ReleaseTests(unittest.TestCase):
         result = metrics(["LEFT", "STRAIGHT", "RIGHT"], ["RIGHT", "LEFT", "STRAIGHT"])
         self.assertEqual(result["correct"], 0)
         self.assertEqual(tuple(result[key] for key in ("false_turns", "missed_turns", "opposite_turns")), (1, 1, 1))
+
+    def test_p1_reports_unusable_tracks(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)
+            (path / "minimap_track.csv").write_text("frame,segment,x,y,score\nframe_1.jpg,0,42,42,0.6\n", encoding="utf-8")
+            with patch("sys.argv", ["labels", folder]), redirect_stdout(StringIO()):
+                p1_labels()
+            self.assertIn(",NA", (path / "minimap_labels.csv").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
