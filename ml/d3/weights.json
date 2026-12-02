@@ -1,0 +1,23 @@
+{
+  "source_revision": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+  "source_archive": {
+    "file": "meta_source.zip",
+    "bytes": 3001681,
+    "sha256": "04276715cddb29d45d05bff3a6fc132224dc27749b279ac98ad2ce4620e20d48",
+    "url": "https://codeload.github.com/facebookresearch/dinov2/zip/7764ea0f912e53c92e82eb78a2a1631e92725fc8"
+  },
+  "base": {
+    "file": "dinov2_vits14_pretrain.pth",
+    "bytes": 88283115,
+    "sha256": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9",
+    "url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14/dinov2_vits14_pretrain.pth",
+    "contents": "Complete official DINOv2 ViT-S/14 with zero register tokens. Includes patch and positional embeddings, CLS, mask token, blocks 0–11, final LayerNorm."
+  },
+  "checkpoints": {
+    "42": {"file": "weights/FT3_seed42.pt", "bytes": 30786869, "epoch": 3, "sha256": "77152fc95ec276f301d4bf7db975cd106e11961d5cb361cb67ed91bd917e4372"},
+    "43": {"file": "weights/FT3_seed43.pt", "bytes": 30786869, "epoch": 1, "sha256": "46b62fbf451cef8d6e01c841b9dcc33d86c0250de95f921a9cbdba94fe8ef60b"},
+    "44": {"file": "weights/FT3_seed44.pt", "bytes": 30786869, "epoch": 1, "sha256": "66eb6adeee4864a86c05df9ff5cf8ac85084f725b5c59741b691894924f504e1"},
+    "45": {"file": "weights/FT3_seed45.pt", "bytes": 30786869, "epoch": 1, "sha256": "d4e366eab839b8178567b038ed550c1cf854e65622274ead288bfbb07779593d"}
+  },
+  "delta_contents": "Each checkpoint contains the 56 tensors of ViT blocks 8–11 and all four MLP tensors. Final LayerNorm is from the official base."
+}

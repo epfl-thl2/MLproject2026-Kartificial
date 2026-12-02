@@ -1,5 +1,10 @@
 # Kartificial - Mario Kart AI Copilot
 
+**D3 DINOv2 release.** The historical D3 ensemble achieved 80.11% accuracy and
+0.7903 macro-F1 on Kartificial's v3 P1 validation set. See the
+[English D3 model and integration guide](ml/d3/README.md) for weights,
+installation, inference and fine-tuning.
+
 Prototype de **copilote vocal** pour aider des joueurs malvoyants à jouer à
 *Mario Kart 8 Deluxe* : le système observe le jeu (à terme, une caméra iPhone
 filme l'écran) et propose une instruction de direction. Projet EPFL ML4Science,

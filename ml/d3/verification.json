@@ -1,0 +1,75 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU",
+  "torch": "2.9.1+cu130",
+  "images": 3897,
+  "matching_archived_predictions": 3897,
+  "historical_max_abs_probability_error": 1.7881393432617188E-07,
+  "historical_mean_abs_probability_error": 6.094949687711014E-09,
+  "shared_individual_max_abs_logit_error": 0.0,
+  "preprocessing_exact_samples": 4,
+  "individual_seeds": [
+    42,
+    43,
+    44,
+    45
+  ],
+  "gradient_check_without_optimizer_update": true,
+  "metrics": {
+    "n": 3897,
+    "correct": 3122,
+    "accuracy": 0.8011290736463946,
+    "macro_f1": 0.7902976372301597,
+    "class_order": [
+      "LEFT",
+      "STRAIGHT",
+      "RIGHT"
+    ],
+    "confusion": [
+      [
+        726,
+        187,
+        23
+      ],
+      [
+        154,
+        1747,
+        216
+      ],
+      [
+        4,
+        191,
+        649
+      ]
+    ],
+    "per_class": {
+      "LEFT": {
+        "support": 936,
+        "precision": 0.8212669683257918,
+        "recall": 0.7756410256410257,
+        "f1": 0.7978021978021979
+      },
+      "STRAIGHT": {
+        "support": 2117,
+        "precision": 0.8221176470588235,
+        "recall": 0.8252243741143127,
+        "f1": 0.8236680810938237
+      },
+      "RIGHT": {
+        "support": 844,
+        "precision": 0.7308558558558559,
+        "recall": 0.768957345971564,
+        "f1": 0.7494226327944573
+      }
+    },
+    "false_turns": 370,
+    "missed_turns": 378,
+    "opposite_turns": 27
+  },
+  "scope": "Authorized historical P1 validation only",
+  "historical_test_opened": false,
+  "training_started": false,
+  "image_cli": "Passed on a frame of the authorized historical validation demo",
+  "video_cli": "Passed on 1 s of the authorized historical validation demo, 5 predictions and silent H.264 MP4",
+  "portable_unit_tests_passed": 6,
+  "official_source_and_backbone_verified_after_fresh_download": true
+}
