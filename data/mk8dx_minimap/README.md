@@ -4,7 +4,8 @@ Pipeline that turns YouTube videos of Mario Kart 8 Deluxe (time trials) into a d
 **image → upcoming direction** (`gauche` = left / `tout_droit` = straight / `droite` = right),
 without recording the controller inputs.
 
-Current dataset (v3): **35,418 images, 41 tracks, 6 videos**. The images and label files (~1 GB)
+Current dataset (v5): **62,877 images, 87 tracks, 13 videos** (47 base-game tracks + 40 tracks of the
+Booster Course Pass DLC; no track is counted twice). The images and label files (~1 GB)
 are on the group's shared Google Drive; this folder contains the code needed to rebuild them.
 
 ## Pipeline
@@ -17,7 +18,7 @@ YouTube video ─► frames (5/s) ─► keep race frames ─► track the playe
 |---|---|---|
 | 1. Extraction | `process_video.py` (ffmpeg) | 5 frames/s; `--normalize` maps a 16:9 video to the 1920×1012 reference format |
 | 2. Filtering + cropping | `prepare_frames.py` | A frame is kept if the **lap-counter flag** is visible (template matching, score ≥ 0.8). The road area (without HUD or watermark) and the minimap are cropped |
-| 3. Minimap tracking | `track_minimap.py` | The player icon is found (grey ring shared by all characters, then a video-specific template) and tracked on every frame. `--icon` forces a template (useful when a ghost also appears on the map) |
+| 3. Minimap tracking | `track_minimap.py` | The player icon is found (grey ring shared by all characters, then a video-specific template) and tracked on every frame. `--icon` forces a template (useful when a ghost also appears on the map). The environment variable `MINIMAP_BOX="x0,y0,x1,y1"` changes the search area if the minimap is elsewhere |
 | 4. Labels | `minimap_labels.py` | For frame *t*: angle between the direction *t → t+0.6 s* and *t+0.6 s → t+1.6 s*. > +15°: `droite`, < −15°: `gauche`, otherwise `tout_droit`. Excluded: countdown, finish, races without a minimap |
 
 Future frames are used **only to build the label**: the model only sees frame *t*, so it has to
@@ -41,7 +42,12 @@ yt-dlp -f "bv*[height<=1080]" -o "videos/ghosts_mushroom_cup.%(ext)s" "https://w
 python3 tools/process_video.py videos/ghosts_mushroom_cup.webm
 # 16:9 video with a ghost on the map:
 python3 tools/process_video.py videos/nml_48_tracks.mp4 --name nml_48_tracks --normalize --icon tools/icons/nml_mii.png
+python3 tools/process_video.py videos/ytsunny_48_tracks.mp4 --name ytsunny_48_tracks --normalize --icon tools/icons/yts_drybowser.png
+python3 tools/process_video.py videos/uta_mUVgGTsKc3U.mp4 --name uta_mUVgGTsKc3U --normalize --icon tools/icons/uta_inkling.png
 ```
+
+Track names come from the cup order (ghosts, NML, YTSunny) or from the YouTube chapters (UTA videos).
+New tracks were checked against the existing ones by comparing minimap trajectories; duplicates were removed.
 
 ### Source videos
 
@@ -53,6 +59,13 @@ python3 tools/process_video.py videos/nml_48_tracks.mp4 --name nml_48_tracks --n
 | ghosts_special_cup | ghostsofsociety | https://www.youtube.com/watch?v=3EVAYEu64do |
 | ghosts_egg_cup | ghostsofsociety | https://www.youtube.com/watch?v=1YE9vT3GeqQ |
 | nml_48_tracks | No More Lines | https://www.youtube.com/watch?v=wnM8GxHEsSo |
+| ytsunny_48_tracks (6 new tracks kept) | YTSunny | https://www.youtube.com/watch?v=krN6lZMa9hQ |
+| uta_mUVgGTsKc3U (DLC wave 1) | UTAGaming | https://www.youtube.com/watch?v=mUVgGTsKc3U |
+| uta_NaW1q1fy4fE (DLC wave 2) | UTAGaming | https://www.youtube.com/watch?v=NaW1q1fy4fE |
+| uta_1Z4z0byIBDc (DLC wave 3) | UTAGaming | https://www.youtube.com/watch?v=1Z4z0byIBDc |
+| uta__sHjutNVZ18 (DLC wave 4) | UTAGaming | https://www.youtube.com/watch?v=_sHjutNVZ18 |
+| uta_AVqyDZM7_j4 (DLC wave 5) | UTAGaming | https://www.youtube.com/watch?v=AVqyDZM7_j4 |
+| uta_fldMejUoKSc (DLC wave 6) | UTAGaming | https://www.youtube.com/watch?v=fldMejUoKSc |
 
 ## Choice of labelling method (preliminary results)
 
@@ -72,3 +85,6 @@ The minimap almost never confuses left and right; its errors are mostly "slight 
 ## Rule for training
 
 Split train / validation / test **by the `piste` (track) column**: 11 tracks appear in two videos.
+
+Kart mask: the player's kart is hidden before training (see `KART_MASK` in the ML code); the UTA and
+YTSunny videos use the same box as the NML video.
