@@ -42,6 +42,18 @@ def replay_csv(path: Path):
             yield Prediction.from_dict(row), None
 
 
+def _crop(bgr, box):
+    """Découpe (x0, y0, x1, y1) ; les parties hors de l'image (ex. y0 < 0 si la caméra a coupé le haut de l'écran) sont noires."""
+    import cv2
+
+    x0, y0, x1, y1 = box
+    h, w = bgr.shape[:2]
+    pad = cv2.copyMakeBorder(bgr, max(-y0, 0), max(y1 - h, 0), max(-x0, 0), max(x1 - w, 0),
+                             cv2.BORDER_CONSTANT, value=0)
+    ox, oy = max(-x0, 0), max(-y0, 0)
+    return pad[y0 + oy:y1 + oy, x0 + ox:x1 + ox]
+
+
 def _frames(capture, is_camera, crop=None):
     """(secondes depuis le début, image PIL RGB) ; horloge réelle pour une caméra, position pour un fichier."""
     import cv2
@@ -61,8 +73,7 @@ def _frames(capture, is_camera, crop=None):
         if not ok:
             return
         if crop is not None:
-            x0, y0, x1, y1 = crop
-            bgr = bgr[y0:y1, x0:x1]
+            bgr = _crop(bgr, crop)
         yield max(t, 0.0), Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
 
 

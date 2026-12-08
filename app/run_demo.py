@@ -10,6 +10,7 @@ Exemples (depuis la racine du dépôt) :
 import argparse
 import csv
 import json
+import subprocess
 import time
 from pathlib import Path
 
@@ -17,6 +18,12 @@ from app.audio import PHRASES, MacVoice, PrintVoice
 from app.decision_engine import DecisionConfig, DecisionEngine
 from app.prediction import CLASSES
 from app.sources import d3_live, replay_csv, simulated
+
+
+def play_in_quicktime(video: Path):
+    script = (f'tell application "QuickTime Player"\n activate\n set doc to open POSIX file "{video}"\n'
+              f' play doc\nend tell')
+    subprocess.run(["osascript", "-e", script], check=True, capture_output=True)
 
 
 def turn_segments(truths):
@@ -59,8 +66,10 @@ def main():
     ap.add_argument("--mask", choices=("ghosts", "nml"), default="nml", help="masque du kart utilisé par D3")
     ap.add_argument("--geometry", choices=("auto", "reference", "fullscreen", "crop"), default="auto")
     ap.add_argument("--device", default="cpu", help="cpu (le GPU du Mac, mps, n'est pas supporté par D3)")
-    ap.add_argument("--crop", help="zone de jeu x0,y0,x1,y1 en pixels (avec --source d3)")
+    ap.add_argument("--crop", help="zone de jeu x0,y0,x1,y1 en pixels (avec --source d3) ; valeurs hors image = bandes noires")
     ap.add_argument("--record", type=Path, help="enregistre les prédictions brutes en CSV (rejouables avec --source csv)")
+    ap.add_argument("--play", action="store_true",
+                    help="avec --source d3 et un fichier : lance la vidéo dans QuickTime, synchronisée avec la voix")
     ap.add_argument("--accuracy", type=float, default=0.8, help="précision du modèle simulé")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--speed", type=float, default=1.0, help="1 = temps réel, 0 = sans attente")
@@ -81,6 +90,8 @@ def main():
         ap.error("--source csv demande --csv")
     if args.source == "d3" and args.video is None:
         ap.error("--source d3 demande --video")
+    if args.play and (args.source != "d3" or args.video.isdigit()):
+        ap.error("--play demande --source d3 avec un fichier vidéo")
     if args.source == "csv":
         stream = replay_csv(args.csv)
     elif args.source == "d3":
@@ -101,6 +112,10 @@ def main():
     start_wall = time.perf_counter()
     last_t = 0.0
     for prediction, truth in stream:
+        if not predictions:
+            if args.play:
+                play_in_quicktime(Path(args.video).expanduser().resolve())
+            start_wall = time.perf_counter() - prediction.timestamp_s / max(args.speed, 1e-9)
         predictions.append(prediction)
         if args.speed > 0:
             delay = start_wall + prediction.timestamp_s / args.speed - time.perf_counter()
