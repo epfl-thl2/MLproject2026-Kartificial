@@ -1,0 +1,13 @@
+# Dépendances de la partie ML (P2) de Kartificial.
+# Versions EXACTES de l'environnement utilisé pour tous les résultats de
+# docs/ML_EXPERIMENTS.md (Python 3.11.9, Windows 11).
+#
+# PyTorch avec GPU NVIDIA (CUDA 13.0) :
+#   pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu130
+#   pip install -r requirements.txt
+# Sans GPU (CPU seul) : `pip install -r requirements.txt` suffit.
+torch==2.9.1
+torchvision==0.24.1
+numpy==2.4.6
+pillow==13.0.0
+scikit-learn==1.9.1
