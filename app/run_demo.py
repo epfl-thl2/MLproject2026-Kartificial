@@ -4,15 +4,19 @@ Exemples (depuis la racine du dépôt) :
     python3 -m app.run_demo                                  # scénario simulé, voix réelle
     python3 -m app.run_demo --no-audio --speed 0             # simulé, instantané, sans voix
     python3 -m app.run_demo --source csv --csv predictions.csv --log runs/annonces.jsonl
+    .venv/bin/python -m app.run_demo --source d3 --video course.mp4 --mask nml   # modèle D3 de P2
+    .venv/bin/python -m app.run_demo --source d3 --video 0                       # caméra
 """
 import argparse
+import csv
 import json
 import time
 from pathlib import Path
 
 from app.audio import PHRASES, MacVoice, PrintVoice
 from app.decision_engine import DecisionConfig, DecisionEngine
-from app.sources import replay_csv, simulated
+from app.prediction import CLASSES
+from app.sources import d3_live, replay_csv, simulated
 
 
 def turn_segments(truths):
@@ -49,8 +53,14 @@ def summarize(announcements, truths, duration_s):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--source", choices=("sim", "csv"), default="sim")
+    ap.add_argument("--source", choices=("sim", "csv", "d3"), default="sim")
     ap.add_argument("--csv", type=Path, help="CSV de prédictions (avec --source csv)")
+    ap.add_argument("--video", help="avec --source d3 : chemin d'une vidéo, ou numéro de caméra (0, 1…)")
+    ap.add_argument("--mask", choices=("ghosts", "nml"), default="nml", help="masque du kart utilisé par D3")
+    ap.add_argument("--geometry", choices=("auto", "reference", "fullscreen", "crop"), default="auto")
+    ap.add_argument("--device", default="cpu", help="cpu (le GPU du Mac, mps, n'est pas supporté par D3)")
+    ap.add_argument("--crop", help="zone de jeu x0,y0,x1,y1 en pixels (avec --source d3)")
+    ap.add_argument("--record", type=Path, help="enregistre les prédictions brutes en CSV (rejouables avec --source csv)")
     ap.add_argument("--accuracy", type=float, default=0.8, help="précision du modèle simulé")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--speed", type=float, default=1.0, help="1 = temps réel, 0 = sans attente")
@@ -69,7 +79,15 @@ def main():
 
     if args.source == "csv" and args.csv is None:
         ap.error("--source csv demande --csv")
-    stream = replay_csv(args.csv) if args.source == "csv" else simulated(accuracy=args.accuracy, seed=args.seed)
+    if args.source == "d3" and args.video is None:
+        ap.error("--source d3 demande --video")
+    if args.source == "csv":
+        stream = replay_csv(args.csv)
+    elif args.source == "d3":
+        crop = tuple(int(v) for v in args.crop.split(",")) if args.crop else None
+        stream = d3_live(args.video, mask=args.mask, geometry=args.geometry, device=args.device, crop=crop)
+    else:
+        stream = simulated(accuracy=args.accuracy, seed=args.seed)
     if args.mode == "direct":
         config = DecisionConfig.direct(announce_straight=not args.no_straight)
     else:
@@ -79,10 +97,11 @@ def main():
     engine = DecisionEngine(config)
     voice = PrintVoice() if args.no_audio else MacVoice(voice=args.voice)
 
-    announcements, truths = [], []
+    announcements, truths, predictions = [], [], []
     start_wall = time.perf_counter()
     last_t = 0.0
     for prediction, truth in stream:
+        predictions.append(prediction)
         if args.speed > 0:
             delay = start_wall + prediction.timestamp_s / args.speed - time.perf_counter()
             if delay > 0:
@@ -104,7 +123,16 @@ def main():
               + (f"  (vérité : {truth})" if truth else ""))
 
     voice.close()
+    wall = time.perf_counter() - start_wall
+    print(f"\n{len(predictions)} prédictions pour {last_t:.1f} s de jeu, traitées en {wall:.1f} s")
     summarize(announcements, truths, last_t)
+    if args.record:
+        args.record.parent.mkdir(parents=True, exist_ok=True)
+        with args.record.open("w", newline="") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(("timestamp_s", "prediction", *CLASSES))
+            writer.writerows((f"{p.timestamp_s:.3f}", p.label, *p.probabilities) for p in predictions)
+        print(f"Prédictions : {args.record}")
     if args.log:
         args.log.parent.mkdir(parents=True, exist_ok=True)
         args.log.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in announcements))
