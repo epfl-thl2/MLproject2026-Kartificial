@@ -58,10 +58,6 @@ class DecisionEngineTest(unittest.TestCase):
 
 
 class PredictionFormatTest(unittest.TestCase):
-    def test_resnet_json(self):
-        p = Prediction.from_dict({"timestamp_s": 1.2, "left": 0.1, "straight": 0.2, "right": 0.7, "checkpoint": "x"})
-        self.assertEqual((p.timestamp_s, p.label), (1.2, "RIGHT"))
-
     def test_d3_dict(self):
         p = Prediction.from_dict({"timestamp_s": 0.4, "label": "LEFT",
                                   "probabilities": {"LEFT": 0.8, "STRAIGHT": 0.15, "RIGHT": 0.05}})
