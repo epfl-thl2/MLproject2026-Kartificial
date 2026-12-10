@@ -39,3 +39,22 @@ python demo_try/web_demo.py
 Caméra → 4 coins → Start. Mode **voice** (mot + tics) ou **beeps** (bip d’entrée + tics).
 
 Sur la Switch : Time Trial, Mario Kart Stadium, Mario + kart standard, **Smart Steering ON**.
+
+## Round 2 — item HUD (à faire maintenant)
+
+1. **Collecter** des crops du cercle haut-gauche :
+   ```bash
+   python demo_try/collect_items.py --video ~/Desktop/video.mov --crop 0,184,3420,2106
+   ```
+   Vérifie `demo_try/item_crops/_preview_box.jpg` (rectangle vert = zone item).
+
+2. **Trier** les images dans `demo_try/item_templates/<nom>/`  
+   ex. `banana/`, `mushroom/`, `triple_mushroom/`, `empty/`.
+
+3. **Tester** :
+   ```bash
+   python demo_try/test_item_detector.py --video ~/Desktop/video.mov --crop 0,184,3420,2106 --show
+   ```
+   Tu dois voir `SAY Banana` seulement quand l’item **change**.
+
+4. Ensuite seulement : brancher la phrase dans l’annonceur live (priorité < virages).
