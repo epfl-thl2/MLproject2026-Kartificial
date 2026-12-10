@@ -1,53 +1,41 @@
-# demo_try — version UX (à tester à part)
+# demo_try — copilote pour joueur aveugle + Smart Steering
 
-Copie de `demo-live` avec **uniquement** l’annonceur modifié.  
-L’ancienne démo (`demo/` sur la branche `demo-live`) n’est pas touchée.
+Version de test **séparée** de `demo-live`. Même caméra / 4 coins / D3 ; **contrat audio différent**.
 
-## Ce qui change par rapport à demo-live
+## Contrat joueur (à dire avant chaque test)
 
-| | demo-live | **demo_try** |
-|---|---|---|
-| « Straight » | dit en fin de virage | **jamais** (silence = tout droit) |
-| Seuil d’entrée virage | 55 % | **47 %** (annonce un peu plus tôt) |
-| Condition d’entrée | classe dominante | proba virage ≥ 47 % **et** ≥ tout droit |
-| Rappels (« Right… » toutes les 3 s) | oui | **non** |
-| Left / Right / again | oui | oui (inchangé) |
-| Caméra, redressement 4 coins, modèle D3 | oui | oui (identique) |
+> Smart Steering est **ON**. Ne braque **pas** à fond : un maintien léger suffit.
 
-## Lancer (depuis la racine du dépôt)
+| Tu entends | Tu fais |
+|---|---|
+| **« Left »** ou **« Right »** (une fois) | Commence à tourner **doucement** de ce côté |
+| **Petits tics** toutes les 0,5 s dans cette oreille | **Garde** ce maintien léger, tu es encore dans le virage |
+| **Un clic doux au centre** (pas le mot Straight) | **Relâche** / recentre ; Smart Steering finit le travail |
+| Silence ensuite | Ligne droite, ne touche à rien |
 
-Il faut avoir `ml/d3` (fusion P2 ou branche `demo-live` / `p3/mar`) et le venv déjà installé.
+## Pourquoi comme ça
+
+- Le **mot** arrive un peu **avant** / en entrée de virage → le temps de braquer progressivement.
+- Les **tics** remplacent le spam « Left… Left… » et le silence ambigu pendant le virage.
+- **Pas de « Straight » parlé** après un mur ou une sortie de courbe (frustrant et inutile).
+- Le **clic de relâche** répond à « comment gérer le retour en ligne droite » sans une nouvelle consigne verbale.
+- Avec **Smart Steering**, le joueur n’a pas besoin d’être précis : direction générale + lâcher à temps.
+
+## Réglages techniques
+
+- Seuil d’entrée virage : **47 %** (un peu plus tôt que demo-live à 55 %)
+- Tics : toutes les **0,5 s**, oreille gauche/droite
+- Premier tic : **0,45 s** après le mot (pour ne pas couper « Left »)
+- Fin de virage : fichier `release.wav` (clic centré court)
+
+## Lancer
 
 ```bash
 cd ~/Desktop/MLproject2026-Kartificial
-source .venv/bin/activate          # ou .venv/bin/python …
-
-# Interface web (recommandé)
+source .venv/bin/activate
 python demo_try/web_demo.py
-
-# Ou fenêtre OpenCV
-python demo_try/live_demo.py --camera 1
 ```
 
-Puis : choisir la caméra → calibrer les 4 coins → Start.  
-Cues : **voice** ou **beeps** (stéréo Left/Right). Tu ne dois plus entendre « Straight ».
+Caméra → 4 coins → Start. Mode **voice** (mot + tics) ou **beeps** (bip d’entrée + tics).
 
-Comparer avec l’ancienne (si tu as la branche `demo-live` en local) :
-
-```bash
-python demo/web_demo.py            # ancienne, si le dossier demo/ est présent
-python demo_try/web_demo.py        # celle-ci
-```
-
-## Remettre le comportement demo-live sans changer de dossier
-
-Dans `demo_try/live_demo.py`, classe `Announcer` :
-
-```python
-ENTER = 0.55
-SAY_STRAIGHT = True
-REMINDERS = True
-STRONG = 0.75
-```
-
-et remettre la condition `top == side` dans `_target` si tu veux l’ancien critère exact.
+Sur la Switch : Time Trial, Mario Kart Stadium, Mario + kart standard, **Smart Steering ON**.

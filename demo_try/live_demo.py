@@ -75,22 +75,26 @@ class Predictor:
 
 # ---------------------------------------------------------------- sound
 class Announcer:
-    """Decides WHEN to speak (hysteresis on the probabilities) and plays the cue.
+    """Audio contract for a blind player WITH Smart Steering ON.
 
-    Version demo_try (UX test) — differences vs demo-live:
-    - never says "Straight" (silence = stay / line is straight);
-    - lower ENTER so turns are announced a bit earlier;
-    - no periodic reminders ("Right… Right…");
-    - still says Left / Right / Left again / Right again.
+    1) Before / at turn entry: one word "Left" or "Right" (start holding that way gently).
+    2) While still in the turn: soft stereo tick every TICK_S on that ear = keep holding.
+    3) When the model goes back to straight: ticks STOP + one soft centred click ("release").
+       No spoken "Straight". Silence after that = line is fine; Smart Steering cleans up.
+
+    Mental model for the player:
+      word  = prepare / start turning that side (not full stick)
+      ticks = still in the curve, keep a light hold
+      click  = release / recenter; Smart Steering does the rest
     """
 
     ENTER, EXIT, AGAIN_S, MIN_TURN_S = 0.47, 0.35, 3.0, 0.25
-    SWITCH, SWITCH_CONFIRM, EMA = 0.65, 4, 0.5      # left <-> right needs a strong, longer signal
-    REPEAT_TURN_S, REPEAT_STRAIGHT_S = 3.0, 6.0     # unused in demo_try (reminders off)
-    STRONG = 0.70                                   # short chicanes: slightly earlier than demo-live
-    SAY_STRAIGHT = False                            # silence = straight
-    REMINDERS = False                               # no repeat while a direction lasts
-    WORDS = {"left": "Left", "right": "Right", "straight": "Straight",
+    SWITCH, SWITCH_CONFIRM, EMA = 0.65, 4, 0.5
+    STRONG = 0.70
+    TICK_S = 0.5                    # ticks while inside a turn
+    TICK_AFTER_WORD_S = 0.45        # let "Left"/"Right" finish before first tick
+    RELEASE_CLICK = True            # soft centred click when turn ends (not the word Straight)
+    WORDS = {"left": "Left", "right": "Right",
              "left_again": "Left again", "right_again": "Right again"}
 
     def __init__(self, confirm=2, voice_name="Samantha"):
@@ -98,20 +102,24 @@ class Announcer:
         self.state, self.pending, self.count = 1, None, 0      # 0 left, 1 straight, 2 right
         self.ema = None
         self.last_cue_time = time.time()
+        self.last_tick_time = 0.0
         self.turn_start = self.turn_end = 0.0
         self.last_turn = None
-        self.last_event, self.proc = None, None
+        self.last_event, self.proc, self.tick_proc = None, None, None
         self.muted, self.voice = False, False
         self.player = shutil.which("afplay") or shutil.which("aplay") or shutil.which("paplay")
         self.say = shutil.which("say")
         self.dir = Path(tempfile.mkdtemp(prefix="kart_sounds_"))
+        # Entry cue (stronger) + hold ticks (short/soft) + release (centred)
         self._write("left", [(880, 0, 0.14)])
         self._write("right", [(880, 1, 0.14)])
         self._write("left_again", [(880, 0, 0.09), (0, 0, 0.06), (880, 0, 0.09)])
         self._write("right_again", [(880, 1, 0.09), (0, 1, 0.06), (880, 1, 0.09)])
-        self._write("straight", [(440, 2, 0.12)])
+        self._write("tick_left", [(1200, 0, 0.045)], amp=0.28)
+        self._write("tick_right", [(1200, 1, 0.045)], amp=0.28)
+        self._write("release", [(520, 2, 0.07)], amp=0.22)
         self.voice_files = {}
-        if self.say:                                     # pre-render the words once: no synthesis delay later
+        if self.say:
             for event, words in self.WORDS.items():
                 out = self.dir / f"voice_{event}.aiff"
                 try:
@@ -121,11 +129,12 @@ class Announcer:
                 except Exception:
                     pass
 
-    def _write(self, name, parts, rate=44100):
+    def _write(self, name, parts, rate=44100, amp=0.6):
         chunks = []
-        for freq, side, dur in parts:                   # side 0 left, 1 right, 2 both (softer)
+        for freq, side, dur in parts:                   # side 0 left, 1 right, 2 both
             t = np.arange(int(rate * dur)) / rate
-            tone = np.sin(2 * np.pi * freq * t) * np.hanning(len(t)) * (0.35 if side == 2 else 0.6) * (freq > 0)
+            gain = (0.55 * amp) if side == 2 else amp
+            tone = np.sin(2 * np.pi * freq * t) * np.hanning(len(t)) * gain * (freq > 0)
             st = np.zeros((len(t), 2))
             if side in (0, 2): st[:, 0] = tone
             if side in (1, 2): st[:, 1] = tone
@@ -138,61 +147,73 @@ class Announcer:
         self.state, self.pending, self.count, self.last_turn, self.last_event = 1, None, 0, None, None
         self.ema = None
         self.last_cue_time = time.time()
+        self.last_tick_time = 0.0
 
     def play(self, event):
+        """Spoken / entry cue. Interrupts the previous entry cue, not the hold ticks."""
         if self.muted:
             return
-        if self.proc and self.proc.poll() is None:      # newest cue wins
+        if self.proc and self.proc.poll() is None:
             self.proc.terminate()
         if self.voice and event in self.voice_files and self.player:
             self.proc = subprocess.Popen([self.player, str(self.voice_files[event])])
-        elif self.voice and self.say:
+        elif self.voice and event in self.WORDS and self.say:
             self.proc = subprocess.Popen([self.say, "-v", self.voice_name, "-r", "240", self.WORDS[event]],
                                          stderr=subprocess.DEVNULL)
-        elif self.player:
+        elif self.player and (self.dir / f"{event}.wav").exists():
             self.proc = subprocess.Popen([self.player, str(self.dir / f"{event}.wav")])
 
+    def _play_file(self, name, *, slot="tick"):
+        if self.muted or not self.player:
+            return
+        path = self.dir / f"{name}.wav"
+        if not path.exists():
+            return
+        proc_attr = "tick_proc" if slot == "tick" else "proc"
+        prev = getattr(self, proc_attr)
+        if prev and prev.poll() is None:
+            prev.terminate()
+        setattr(self, proc_attr, subprocess.Popen([self.player, str(path)]))
+
     def _target(self, probs):
-        """Which state the probabilities point to, with hysteresis around the current state.
-        A turn is kept while it is still the top class (or above EXIT and straight is not on top);
-        it ends as soon as straight becomes the top class."""
         top = int(np.argmax(probs))
         if self.state != 1:
             other = 2 - self.state
-            if probs[other] >= self.SWITCH:              # direct switch left <-> right (strict)
+            if probs[other] >= self.SWITCH:
                 return other
             if top == 1 or probs[self.state] < self.EXIT:
                 return 1
             return self.state
         for side in (0, 2):
-            # Earlier than demo-live: enough mass on the turn, at least as likely as straight
             if probs[side] >= self.ENTER and probs[side] >= probs[1]:
                 return side
         return 1
 
-    def _reminder(self):
-        """Same direction for a long time: say it again. Off in demo_try."""
-        if not self.REMINDERS or self.state == 1:
+    def _hold_tick(self):
+        """While in a turn: soft ear tick every TICK_S = keep holding (Smart Steering helps)."""
+        if self.state == 1:
             return None
-        wait = self.REPEAT_TURN_S
-        if time.time() - self.last_cue_time < wait:
+        now = time.time()
+        if now - self.turn_start < self.TICK_AFTER_WORD_S:
             return None
-        event = ("left", "straight", "right")[self.state]
-        self.last_cue_time, self.last_event = time.time(), event
-        self.play(event)
-        return event
+        if now - self.last_tick_time < self.TICK_S:
+            return None
+        self.last_tick_time = now
+        name = "tick_left" if self.state == 0 else "tick_right"
+        self._play_file(name, slot="tick")
+        self.last_event = name
+        return name
 
     def update(self, probs):
-        # smooth the probabilities over time: a single uncertain frame cannot flip the decision
         probs = np.asarray(probs, float)
         self.ema = probs if self.ema is None else self.EMA * probs + (1 - self.EMA) * self.ema
         target = self._target(self.ema)
         raw_top, strong = int(np.argmax(probs)), False
         if self.state == 1 and raw_top != 1 and probs[raw_top] >= self.STRONG:
-            target, strong = raw_top, True                # short but clear turn (chicane): fast path
+            target, strong = raw_top, True
         if target == self.state:
             self.pending, self.count = None, 0
-            return self._reminder()
+            return self._hold_tick()
         self.count = self.count + 1 if target == self.pending else 1
         self.pending = target
         needed = self.SWITCH_CONFIRM if (target != 1 and self.state != 1) else (1 if strong else self.confirm)
@@ -200,18 +221,21 @@ class Announcer:
             return None
         now, previous = time.time(), self.state
         self.state, self.pending, self.count = target, None, 0
-        if target == 1:                                  # end of a turn: silence (no "Straight")
+        if target == 1:                                  # leave turn → stop holding
             self.turn_end, self.last_turn = now, previous
-            event = "straight" if (self.SAY_STRAIGHT and now - self.turn_start >= self.MIN_TURN_S) else None
+            event = "release" if (self.RELEASE_CLICK and now - self.turn_start >= self.MIN_TURN_S) else None
+            if event:
+                self._play_file("release", slot="tick")
+                self.last_event = event
         else:
             side = "left" if target == 0 else "right"
             again = previous == 1 and self.last_turn == target and now - self.turn_end < self.AGAIN_S
             event = f"{side}_again" if again else side
             self.turn_start = now
-        if event:
+            self.last_tick_time = now                    # delay ticks until after the word
             self.last_event = event
             self.play(event)
-        self.last_cue_time = now                         # a change of state also restarts the reminder clock
+        self.last_cue_time = now
         return event
 
 
