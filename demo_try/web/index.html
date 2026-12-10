@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartificial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0A0E14; --panel:#101722; --line:#1E2A38; --btn:#131B26; --btnline:#2A3A4E;
+          --text:#E8EEF5; --muted:#8A9BB0; --soft:#B7C4D3; --orange:#FF8A3D; --blue:#3BA4FF;
+          --straight:#9FB0C3; --green:#3DDC97; --red:#FF5A5F; --c:#4A5A6E; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:Inter, system-ui, sans-serif; }
+  .screen { min-height:100vh; padding:28px 32px; display:flex; flex-direction:column; gap:24px;
+            background:radial-gradient(circle at 70% 0%, #14202E 0%, var(--bg) 55%); animation:fade .35s ease; }
+  .screen[hidden] { display:none; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+  h1, .display { font-family:'Space Grotesk', Inter, sans-serif; }
+  .eyebrow { font-size:12px; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; }
+  .card { border-radius:18px; background:var(--panel); border:1px solid var(--line); padding:20px; }
+  .pill { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:var(--btn); color:var(--soft); font-size:13px; }
+  .pill b { color:var(--text); }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--muted); }
+  .dot.ok { background:var(--green); box-shadow:0 0 10px var(--green); }
+  .dot.warn { background:var(--orange); }
+  button, .button { height:46px; padding:0 18px; border-radius:12px; border:1px solid var(--btnline); background:var(--btn);
+            color:var(--text); font:500 14px Inter, sans-serif; cursor:pointer; transition:transform .12s, background .2s; }
+  button:hover { background:#1A2533; } button:active { transform:scale(.97); }
+  button.primary { background:var(--orange); border:none; color:var(--bg); font-weight:700; }
+  button.danger { background:var(--red); border:none; color:#fff; font-weight:600; }
+  button:disabled { opacity:.45; cursor:default; }
+  .video { position:relative; border-radius:18px; overflow:hidden; background:#000; border:1px solid var(--line); }
+  .video img { display:block; width:100%; }
+  .tag { position:absolute; left:16px; padding:6px 12px; border-radius:8px; background:rgba(10,14,20,.78); font-size:12px; color:var(--soft); }
+
+  /* ---------- home */
+  #home { align-items:center; gap:40px; }
+  .topbar { align-self:stretch; display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted); }
+  .hero { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; margin-top:24px; }
+  .logo { width:72px; height:72px; border-radius:18px; background:var(--orange); display:flex; align-items:center; justify-content:center; box-shadow:0 0 60px rgba(255,138,61,.35); }
+  .hero h1 { margin:0; font-size:64px; letter-spacing:8px; }
+  .hero p { margin:0; font-size:18px; color:var(--muted); max-width:560px; }
+  .two { width:100%; max-width:980px; display:flex; flex-wrap:wrap; gap:20px; }
+  .two > .card { flex:1 1 420px; display:flex; flex-direction:column; gap:16px; padding:24px; }
+  .step { display:flex; gap:14px; align-items:flex-start; font-size:15px; line-height:1.5; }
+  .step span:first-child { flex:none; width:28px; height:28px; border-radius:50%; background:#1C2735; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:13px; }
+  label.field { display:flex; flex-direction:column; gap:8px; font-size:13px; color:var(--soft); }
+  select { height:46px; border-radius:12px; border:1px solid var(--btnline); background:var(--btn); color:var(--text); padding:0 14px; font:500 15px Inter, sans-serif; }
+  .seg { display:flex; gap:6px; padding:4px; border-radius:12px; background:var(--btn); border:1px solid var(--btnline); }
+  .seg button { flex:1; height:40px; border:none; background:transparent; color:var(--soft); font-weight:600; border-radius:9px; }
+  .seg button.on { background:var(--orange); color:var(--bg); }
+  #startBtn { display:flex; align-items:center; gap:12px; height:60px; padding:0 40px; border-radius:16px; font:700 20px 'Space Grotesk', sans-serif; letter-spacing:2px; box-shadow:0 0 50px rgba(255,138,61,.3); }
+  .error { color:var(--red); font-size:14px; min-height:20px; text-align:center; }
+
+  /* ---------- layout shared by calibration + live */
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,380px); gap:24px; align-items:start; }
+  .side { display:flex; flex-direction:column; gap:16px; }
+  header.bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+  @media (max-width:900px) { .grid { grid-template-columns:minmax(0,1fr); } }
+
+  /* ---------- calibration */
+  #rawWrap { cursor:crosshair; }
+  #rawWrap svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .corner { position:absolute; width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%; background:var(--orange); border:4px solid var(--bg); pointer-events:none; animation:pop .2s ease; }
+  @keyframes pop { from { transform:scale(0); } to { transform:scale(1); } }
+  .check { display:flex; align-items:center; justify-content:space-between; font-size:15px; color:var(--muted); transition:color .2s; }
+  .check.done { color:var(--text); } .check svg { opacity:0; transition:opacity .2s; } .check.done svg { opacity:1; }
+  .check.next { color:var(--orange); }
+  #preview { width:100%; aspect-ratio:16/9; border-radius:10px; background:#05080C; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px; overflow:hidden; }
+  #preview img { width:100%; height:100%; object-fit:cover; }
+
+  /* ---------- live */
+  .brand { display:flex; align-items:center; gap:14px; }
+  .brand .logo { width:40px; height:40px; border-radius:10px; box-shadow:none; }
+  .brand h1 { margin:0; font-size:22px; letter-spacing:3px; }
+  #dirCard { flex:1; min-height:320px; border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:24px;
+             border:1px solid var(--c); background:linear-gradient(160deg, color-mix(in srgb, var(--c) 24%, transparent), color-mix(in srgb, var(--c) 4%, transparent));
+             box-shadow:0 0 60px color-mix(in srgb, var(--c) 22%, transparent); transition:border-color .25s, background .25s, box-shadow .25s; }
+  #arrow { width:150px; height:150px; transition:transform .25s cubic-bezier(.3,1.4,.5,1); }
+  #arrow path { stroke:var(--c); transition:stroke .25s; }
+  #dirLabel { font-family:'Space Grotesk', sans-serif; font-size:46px; white-space:nowrap; text-align:center; font-weight:700; letter-spacing:2px; color:var(--c); transition:color .25s; }
+  #dirCard.flash { animation:flash .5s ease; }
+  @keyframes flash { 0% { transform:scale(1); } 30% { transform:scale(1.04); } 100% { transform:scale(1); } }
+  .prob { display:grid; grid-template-columns:96px minmax(0,1fr) 48px; align-items:center; gap:12px; font-size:14px; }
+  .prob .track { height:10px; border-radius:999px; background:#1C2735; overflow:hidden; }
+  .prob .fill { height:100%; border-radius:999px; width:0; transition:width .2s ease; }
+  .prob .pct { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+  footer.live { display:flex; flex-wrap:wrap; align-items:flex-end; gap:24px; }
+  .hist { flex:999 1 560px; min-width:0; display:flex; flex-direction:column; gap:10px; }
+  #history { display:flex; gap:3px; height:28px; }
+  #history div { flex:1; border-radius:4px; background:#18212C; transition:background .2s; }
+  .legend { display:flex; gap:18px; font-size:12px; color:var(--muted); }
+  .legend span { display:flex; align-items:center; gap:6px; }
+  .legend i { width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; }
+</style>
+</head>
+<body>
+
+<!-- ======================= 1. ACCUEIL ======================= -->
+<section id="home" class="screen">
+  <div class="topbar">
+    <span>Step 1 of 3 · Setup</span>
+    <span class="pill" id="modelPill"><span class="dot warn" id="modelDot"></span><span id="modelTxt">Loading the model…</span></span>
+  </div>
+  <div class="hero">
+    <div class="logo"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0A0E14" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
+    <h1>KARTIFICIAL</h1>
+    <p>The copilot that calls out Mario Kart turns to visually impaired players, live.</p>
+  </div>
+  <div class="two">
+    <div class="card">
+      <span class="eyebrow">Before you start</span>
+      <div class="step"><span>1</span><span>Mount the phone on a stand, facing the game screen.</span></div>
+      <div class="step"><span>2</span><span>Pick the camera and the cues on the right.</span></div>
+      <div class="step"><span>3</span><span>Click Start, then the 4 corners of the screen.</span></div>
+    </div>
+    <div class="card">
+      <span class="eyebrow">Settings</span>
+      <label class="field">Camera <select id="camera"></select></label>
+      <div class="field"><span>Cues</span>
+        <div class="seg" id="soundSeg">
+          <button data-mode="voice" class="on">Voice</button><button data-mode="beeps">Stereo beeps</button><button data-mode="mute">Mute</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="primary" id="startBtn" disabled>START
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0E14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+  </button>
+  <div class="error" id="homeError"></div>
+</section>
+
+<!-- ======================= 2. CALIBRATION ======================= -->
+<section id="calib" class="screen" hidden>
+  <header class="bar">
+    <div>
+      <span style="font-size:13px; color:var(--muted)">Step 2 of 3 · Calibration</span>
+      <h1 style="margin:4px 0 0; font-size:30px">Click the 4 corners of the game screen</h1>
+    </div>
+    <span class="pill" id="calibCam">Camera</span>
+  </header>
+  <div class="grid">
+    <div class="video" id="rawWrap">
+      <img id="raw" alt="Raw camera image">
+      <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><polygon id="poly" fill="rgba(255,138,61,.10)" stroke="#FF8A3D" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+      <span class="tag" style="bottom:16px">Raw camera image · click in order</span>
+    </div>
+    <div class="side">
+      <div class="card" style="display:flex; flex-direction:column; gap:12px">
+        <span class="eyebrow" id="cornerCount">Corners · 0 / 4</span>
+        <div id="checks"></div>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; gap:12px">
+        <span class="eyebrow">Straightened preview</span>
+        <div id="preview">Place the 4 corners to see the preview</div>
+        <span style="font-size:13px; line-height:1.5; color:var(--muted)">The game should look straight and fill the frame. Otherwise, start again.</span>
+      </div>
+      <div style="display:flex; gap:10px">
+        <button id="resetBtn" style="flex:1; height:50px">Start again</button>
+        <button id="goBtn" class="primary" style="flex:1; height:50px" disabled>Confirm and go</button>
+      </div>
+      <button id="flipBtn" style="height:44px">Mirror image ⇆</button>
+      <span style="font-size:12px; line-height:1.5; color:var(--muted)">Use it if the game text (timer) looks reversed: a mirrored image swaps left and right.</span>
+      <button id="backBtn" style="height:40px; background:transparent; border:none; color:var(--muted)">← Back to home</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 3. EN DIRECT ======================= -->
+<section id="live" class="screen" hidden>
+  <header class="bar">
+    <div class="brand">
+      <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0E14" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
+      <div><h1>KARTIFICIAL</h1><span style="font-size:13px; color:var(--muted)">Mario Kart copilot for visually impaired players</span></div>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:10px">
+      <span class="pill" style="background:rgba(61,220,151,.12); color:var(--green); font-weight:600"><span class="dot ok"></span>LIVE</span>
+      <span class="pill">Latency <b id="latency">–</b></span>
+      <span class="pill"><span id="hz">8</span>&nbsp;predictions / s</span>
+    </div>
+  </header>
+  <div class="grid">
+    <div class="video">
+      <img id="flat" alt="Straightened game image">
+      <span class="tag" style="top:16px" id="liveTag">Screen calibrated</span>
+    </div>
+    <div class="side">
+      <div id="dirCard">
+        <svg id="arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Direction"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+        <div id="dirLabel">…</div>
+        <div id="dirSub" style="font-size:14px; color:var(--soft)">Waiting for the model</div>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; gap:14px">
+        <span class="eyebrow">Probabilities</span>
+        <div id="probs"></div>
+      </div>
+    </div>
+  </div>
+  <footer class="live">
+    <div class="hist">
+      <div class="eyebrow" style="display:flex; justify-content:space-between"><span>History · last 8 seconds</span><span>now</span></div>
+      <div id="history"></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Left</span><span><i style="background:var(--straight)"></i>Straight</span><span><i style="background:var(--orange)"></i>Right</span></div>
+    </div>
+    <div class="controls">
+      <button id="recalBtn">Recalibrate</button>
+      <button id="soundBtn">Cues: voice</button>
+      <button id="stopBtn" class="danger">Stop</button>
+    </div>
+  </footer>
+</section>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const NAMES = ['LEFT', 'STRAIGHT', 'RIGHT'];
+const SHORT = ['Left', 'Straight', 'Right'];
+const COLORS = ['#3BA4FF', '#9FB0C3', '#FF8A3D'];
+const ROT = ['rotate(180deg)', 'rotate(-90deg)', 'rotate(0deg)'];
+const CORNERS = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
+const EVENTS = { left: 'Left', right: 'Right', straight: 'Straight', left_again: 'Left again', right_again: 'Right again' };
+const SOUNDS = ['voice', 'beeps', 'mute'];
+let sound = 'voice', corners = [], skipCalib = false, liveTimer = null, lastLabel = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (data.ok === false) throw new Error(data.error);
+  return data;
+}
+function show(id) {
+  document.querySelectorAll('.screen').forEach((s) => (s.hidden = s.id !== id));
+  // streams only run on the visible screen
+  $('#raw').src = id === 'calib' ? '/stream/raw.mjpg?' + Date.now() : '';
+  $('#flat').src = id === 'live' ? '/stream/flat.mjpg?' + Date.now() : '';
+  if (id !== 'calib') $('#preview').innerHTML = 'Place the 4 corners to see the preview';
+}
+
+/* ---------- 1. home */
+let camerasLoaded = false;
+async function pollHome() {
+  if ($('#home').hidden) return setTimeout(pollHome, 800);
+  try {
+    const s = await api('/api/state');
+    if (!camerasLoaded && s.cameras) {
+      $('#camera').innerHTML = s.cameras.map((c) => `<option value="${c.id}">${c.name}</option>`).join('')
+        || '<option value="">No camera found</option>';
+      if (s.cameras.some((c) => c.id === '1')) $('#camera').value = '1';
+      camerasLoaded = true;
+    }
+    $('#modelDot').className = 'dot ' + (s.ready ? 'ok' : 'warn');
+    $('#modelTxt').textContent = s.error ? 'Model error' : s.ready ? 'Model ready' : 'Loading the model…';
+    $('#homeError').textContent = s.error || '';
+    $('#startBtn').disabled = !s.ready || !$('#camera').value;
+  } catch (e) { $('#homeError').textContent = 'Server unreachable: restart web_demo.py'; }
+  setTimeout(pollHome, 800);
+}
+document.querySelectorAll('#soundSeg button').forEach((b) => b.onclick = () => {
+  sound = b.dataset.mode;
+  document.querySelectorAll('#soundSeg button').forEach((x) => x.classList.toggle('on', x === b));
+});
+$('#startBtn').onclick = async () => {
+  $('#homeError').textContent = '';
+  try {
+    const r = await api('/api/start', { camera: $('#camera').value, sound });
+    skipCalib = r.skip_calibration;
+    $('#calibCam').textContent = $('#camera').selectedOptions[0].textContent;
+    if (skipCalib) { await api('/api/go', {}); goLive(); } else goCalib();
+  } catch (e) { $('#homeError').textContent = e.message; }
+};
+
+/* ---------- 2. calibration */
+function drawCorners() {
+  const wrap = $('#rawWrap');
+  wrap.querySelectorAll('.corner').forEach((c) => c.remove());
+  corners.forEach(([x, y]) => {
+    const d = document.createElement('div');
+    d.className = 'corner'; d.style.left = x * 100 + '%'; d.style.top = y * 100 + '%';
+    wrap.appendChild(d);
+  });
+  $('#poly').setAttribute('points', corners.length > 1 ? corners.map((p) => p.join(',')).join(' ') : '');
+  $('#cornerCount').textContent = `Corners · ${corners.length} / 4`;
+  $('#checks').innerHTML = CORNERS.map((n, i) => `<div class="check ${i < corners.length ? 'done' : i === corners.length ? 'next' : ''}" style="padding:4px 0">
+      <span>${i === corners.length ? '→ ' : ''}${n}</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3DDC97" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>`).join('');
+  $('#goBtn').disabled = corners.length < 4;
+}
+function goCalib() { corners = []; drawCorners(); show('calib'); }
+$('#rawWrap').addEventListener('click', async (e) => {
+  if (corners.length >= 4) return;
+  const r = $('#raw').getBoundingClientRect();
+  corners.push([(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]);
+  drawCorners();
+  if (corners.length === 4) {
+    try {
+      await api('/api/calibrate', { corners });
+      $('#preview').innerHTML = `<img alt="Straightened preview" src="/stream/flat.mjpg?${Date.now()}">`;
+    } catch (err) { $('#preview').textContent = err.message; }
+  }
+});
+$('#resetBtn').onclick = () => { corners = []; drawCorners(); $('#preview').innerHTML = 'Place the 4 corners to see the preview'; };
+$('#goBtn').onclick = async () => { try { await api('/api/go', {}); goLive(); } catch (e) { $('#preview').textContent = e.message; } };
+$('#flipBtn').onclick = async () => { await api('/api/flip', {}); corners = []; drawCorners(); $('#preview').innerHTML = 'Place the 4 corners to see the preview'; };
+$('#backBtn').onclick = async () => { await api('/api/stop', {}); show('home'); };
+
+/* ---------- 3. live */
+$('#probs').innerHTML = SHORT.map((n, i) => `<div class="prob" style="margin:7px 0"><span style="color:#D5DEE8">${n}</span>
+  <div class="track"><div class="fill" id="bar${i}" style="background:${COLORS[i]}"></div></div><span class="pct" id="pct${i}">–</span></div>`).join('');
+$('#history').innerHTML = '<div></div>'.repeat(64);
+
+function goLive() {
+  lastLabel = null;
+  $('#liveTag').textContent = skipCalib ? 'Recorded video (plan B)' : 'Screen calibrated';
+  $('#soundBtn').textContent = 'Cues: ' + sound;
+  show('live');
+  clearTimeout(liveTimer); pollLive();
+}
+async function pollLive() {
+  if ($('#live').hidden) return;
+  try {
+    const s = await api('/api/state');
+    $('#hz').textContent = s.hz;
+    if (s.error) $('#dirSub').textContent = 'Error: ' + s.error;
+    if (s.probs) {
+      const l = s.state;   // smoothed decision (what is announced); the bars show the raw probabilities
+      document.documentElement.style.setProperty('--c', COLORS[l]);
+      $('#arrow').style.transform = ROT[l];
+      $('#arrow').setAttribute('aria-label', SHORT[l]);
+      $('#dirLabel').textContent = NAMES[l];
+      $('#dirSub').textContent = s.event ? `Last cue: “${EVENTS[s.event]}”` : 'No cue yet';
+      if (l !== lastLabel && lastLabel !== null) { const c = $('#dirCard'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+      lastLabel = l;
+      s.probs.forEach((p, i) => { $('#bar' + i).style.width = (p * 100).toFixed(1) + '%'; $('#pct' + i).textContent = Math.round(p * 100) + '%'; });
+      $('#latency').textContent = s.latency + ' ms';
+      const cells = $('#history').children, h = s.history.slice(-64), off = 64 - h.length;
+      for (let i = 0; i < 64; i++) {
+        const v = h[i - off];
+        cells[i].style.background = v === undefined ? '#18212C' : COLORS[v];
+        cells[i].style.opacity = v === undefined ? 1 : (0.35 + 0.65 * i / 63).toFixed(2);
+      }
+    }
+  } catch (e) { $('#dirSub').textContent = 'Lost connection to the server'; }
+  liveTimer = setTimeout(pollLive, 100);
+}
+$('#recalBtn').onclick = async () => {
+  if (skipCalib) return;
+  await api('/api/pause', {}); goCalib();
+};
+$('#soundBtn').onclick = async () => {
+  sound = SOUNDS[(SOUNDS.indexOf(sound) + 1) % 3];
+  $('#soundBtn').textContent = 'Cues: ' + sound;
+  document.querySelectorAll('#soundSeg button').forEach((x) => x.classList.toggle('on', x.dataset.mode === sound));
+  await api('/api/sound', { mode: sound });
+};
+$('#stopBtn').onclick = async () => { await api('/api/stop', {}); show('home'); };
+document.addEventListener('keydown', (e) => {
+  if ($('#live').hidden) return;
+  if (e.key === 'c') $('#recalBtn').click();
+  if (e.key === 'm') $('#soundBtn').click();
+});
+
+show('home');
+pollHome();
+</script>
+</body>
+</html>
