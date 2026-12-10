@@ -137,14 +137,16 @@ class Demo:
 
     def set_sound(self, mode):
         self.announcer.muted = mode == "mute"
-        self.announcer.voice = mode == "voice"
+        self.announcer.voice = mode in ("voice", "voice_ticks")
+        self.announcer.ticks = mode == "voice_ticks"
         return {"ok": True}
 
     # ---------- data for the page
     def state(self):
         s = {"ready": self.predictor is not None, "error": self.error or (self.brain and self.brain.error), "cameras": self.cameras,
              "running": bool(self.brain and self.brain.active), "hz": self.args.hz,
-             "sound": "mute" if self.announcer.muted else ("voice" if self.announcer.voice else "beeps")}
+             "sound": "mute" if self.announcer.muted else ("voice_ticks" if self.announcer.ticks else
+                                                            ("voice" if self.announcer.voice else "beeps"))}
         if self.brain and self.brain.result:
             probs, label, latency, _ = self.brain.result
             s.update(probs=[round(float(p), 4) for p in probs], label=label, latency=round(latency),

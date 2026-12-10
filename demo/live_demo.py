@@ -88,6 +88,7 @@ class Announcer:
     ENTER, EXIT, AGAIN_S, MIN_TURN_S = 0.55, 0.35, 3.0, 0.25
     SWITCH, SWITCH_CONFIRM, EMA = 0.65, 4, 0.5      # left <-> right needs a strong, longer signal
     REPEAT_TURN_S, REPEAT_STRAIGHT_S = 3.0, 6.0     # remind the current direction if it lasts
+    TICK_S, TICK_AFTER_CUE_S = 0.35, 0.6             # ticks while a turn lasts ('Voice + ticks' mode)
     STRONG = 0.75                                   # one very clear frame is enough (short chicanes)
     WORDS = {"left": "Left", "right": "Right", "straight": "Straight",
              "left_again": "Left again", "right_again": "Right again"}
@@ -109,6 +110,9 @@ class Announcer:
         self._write("left_again", [(880, 0, 0.09), (0, 0, 0.06), (880, 0, 0.09)])
         self._write("right_again", [(880, 1, 0.09), (0, 1, 0.06), (880, 1, 0.09)])
         self._write("straight", [(440, 2, 0.12)])
+        self._write("tick_left", [(1300, 0, 0.035)])
+        self._write("tick_right", [(1300, 1, 0.035)])
+        self.ticks, self.last_tick = False, 0.0
         self.voice_files = {}
         if self.say:                                     # pre-render the words once: no synthesis delay later
             for event, words in self.WORDS.items():
@@ -179,6 +183,23 @@ class Announcer:
         return event
 
     def update(self, probs):
+        event = self._decide(probs)
+        self._tick()
+        return event
+
+    def _tick(self):
+        """While a turn lasts, a short tick in the ear of the turn: keep turning while it ticks, silence = straight.
+        It never cuts the voice (separate process) and waits a little after each spoken cue."""
+        if not self.ticks or self.muted or self.state == 1:
+            return
+        now = time.time()
+        if now - self.last_tick < self.TICK_S or now - self.last_cue_time < self.TICK_AFTER_CUE_S:
+            return
+        self.last_tick = now
+        if self.player:
+            subprocess.Popen([self.player, str(self.dir / ("tick_left.wav" if self.state == 0 else "tick_right.wav"))])
+
+    def _decide(self, probs):
         # smooth the probabilities over time: a single uncertain frame cannot flip the decision
         probs = np.asarray(probs, float)
         self.ema = probs if self.ema is None else self.EMA * probs + (1 - self.EMA) * self.ema

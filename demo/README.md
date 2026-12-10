@@ -23,7 +23,7 @@ python demo/web_demo.py --dummy                  # interface only, no model
 2. **Calibration**: click the 4 corners of the game screen in order (top-left, top-right, bottom-right, bottom-left); check the straightened preview; **Confirm and go**.
 3. **Live**: arrow, probabilities, history, latency. **Recalibrate** (or `c`), **Cues** (or `m`), **Stop**.
 
-Cues (voice by default, English): "Left", "Right", "Straight" when a turn ends, "Left again" / "Right again" for a second turn on the same side; beeps: one beep in the left or right ear, a double beep for "again", a soft centred tone for straight. The newest cue always cuts the previous one. A direction that lasts is repeated (a turn every 3 s, straight every 6 s). The voice is pre-rendered at start-up, so it plays without synthesis delay. `--voice-name Samantha` picks the macOS voice.
+Cues (voice by default, English): "Left", "Right", "Straight" when a turn ends, "Left again" / "Right again" for a second turn on the same side; beeps: one beep in the left or right ear, a double beep for "again", a soft centred tone for straight. The newest cue always cuts the previous one. "Voice + ticks" adds a short tick in the ear of the turn every 0.35 s while the turn lasts (keep turning while it ticks; silence = straight). A direction that lasts is repeated (a turn every 3 s, straight every 6 s). The voice is pre-rendered at start-up, so it plays without synthesis delay. `--voice-name Samantha` picks the macOS voice.
 
 Each session is saved to `~/kart-data/demo_logs/session_<time>/` (predictions.csv + the frames the model saw), to review a test afterwards; `--log-dir ""` turns it off.
 
