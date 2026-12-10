@@ -57,4 +57,6 @@ Sur la Switch : Time Trial, Mario Kart Stadium, Mario + kart standard, **Smart S
    ```
    Tu dois voir `SAY Banana` seulement quand l’item **change**.
 
-4. Ensuite seulement : brancher la phrase dans l’annonceur live (priorité < virages).
+4. **Branché dans le live** (`Brain` dans `live_demo.py`) :
+   - même frame redressée → D3 (virages) + templates item ;
+   - l’item ne parle **que s’il change** et **seulement hors virage** (sinon il attend).

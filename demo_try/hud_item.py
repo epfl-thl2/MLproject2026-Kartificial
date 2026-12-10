@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 
 # Top-left item roulette on 1920x1080 MK8DX fullscreen (tight on the circle)
-ITEM_BOX = (84, 64, 244, 224)  # x0, y0, x1, y1  (tuned on video.mov @ 1920x1080)
+ITEM_BOX = (160, 104, 336, 280)  # x0, y0, x1, y1  (tuned on vs screen recording @ 1920x1080)
 TEMPLATES_DIR = Path(__file__).resolve().parent / "item_templates"
 SCALES = (0.85, 0.92, 1.0, 1.08, 1.15)
 
@@ -93,9 +93,12 @@ class ItemAnnouncer:
 
     PHRASES = {
         "banana": "Banana",
+        "double_banana": "Double bananas",
+        "triple_banana": "Triple bananas",
         "green_shell": "Green shell",
         "red_shell": "Red shell",
         "mushroom": "Mushroom",
+        "double_mushroom": "Double mushrooms",
         "triple_mushroom": "Triple mushrooms",
         "bobomb": "Bobomb",
         "coin": "Coin",

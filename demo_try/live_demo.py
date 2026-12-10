@@ -15,6 +15,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from screen_rectify import TARGET, OUT_W, OUT_H
+from hud_item import ItemAnnouncer
 
 LABELS = ("LEFT", "STRAIGHT", "RIGHT")            # model order
 COLORS = ((235, 160, 60), (120, 200, 90), (60, 140, 245))  # BGR : bleu, vert, orange
@@ -163,6 +164,17 @@ class Announcer:
         elif self.player and (self.dir / f"{event}.wav").exists():
             self.proc = subprocess.Popen([self.player, str(self.dir / f"{event}.wav")])
 
+    def say_text(self, phrase: str):
+        """Lower-priority status line (items, etc.). Never used for turn cues."""
+        if self.muted or not phrase or not self.say:
+            return
+        if self.proc and self.proc.poll() is None:
+            self.proc.terminate()
+        self.proc = subprocess.Popen(
+            [self.say, "-v", self.voice_name, "-r", "240", phrase],
+            stderr=subprocess.DEVNULL,
+        )
+
     def _play_file(self, name, *, slot="tick"):
         if self.muted or not self.player:
             return
@@ -270,11 +282,19 @@ class Camera(threading.Thread):
 
 
 class Brain(threading.Thread):
-    """Prédit en boucle sur la dernière image redressée, au rythme --hz."""
+    """Prédit en boucle sur la dernière image redressée, au rythme --hz.
+
+    Two heads on the same rectified frame:
+      1) D3 → turn cues (high priority)
+      2) HUD item templates → speak only on change (low priority)
+    """
 
     def __init__(self, cam, predictor, announcer, hz):
         super().__init__(daemon=True)
         self.cam, self.predict, self.announcer, self.period = cam, predictor, announcer, 1 / hz
+        self.item_announcer = ItemAnnouncer()
+        self.pending_item = None    # item phrase waiting until we are not in a turn
+        self.last_item = None       # last spoken / pending item name for the UI
         self.H = None
         self.result = None          # (probas, label, latence_ms)
         self.history = deque(maxlen=60)
@@ -301,6 +321,16 @@ class Brain(threading.Thread):
                 self.error = None
                 label = int(np.argmax(probs))
                 cue = self.announcer.update(probs)
+
+                # Item head: same frame, announce only on change, never over a turn cue
+                item_phrase = self.item_announcer.update(flat)
+                if item_phrase:
+                    self.pending_item = item_phrase
+                    self.last_item = item_phrase
+                if cue is None and self.pending_item and self.announcer.state == 1:
+                    self.announcer.say_text(self.pending_item)
+                    self.pending_item = None
+
                 if self.log:
                     self.log.add(flat, probs, label, self.announcer.state, cue)
                 self.result = (probs, label, (time.time() - t_cap) * 1000, flat)
