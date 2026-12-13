@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from screen_rectify import TARGET, OUT_W, OUT_H
 from hud_item import ItemAnnouncer
+from hud_rank import RankAnnouncer
 
 LABELS = ("LEFT", "STRAIGHT", "RIGHT")            # model order
 COLORS = ((235, 160, 60), (120, 200, 90), (60, 140, 245))  # BGR : bleu, vert, orange
@@ -106,7 +107,7 @@ class Announcer:
         self.last_tick_time = 0.0
         self.turn_start = self.turn_end = 0.0
         self.last_turn = None
-        self.last_event, self.proc, self.tick_proc = None, None, None
+        self.last_event, self.proc, self.tick_proc, self.item_proc = None, None, None, None
         self.muted, self.voice = False, False
         self.player = shutil.which("afplay") or shutil.which("aplay") or shutil.which("paplay")
         self.say = shutil.which("say")
@@ -121,10 +122,15 @@ class Announcer:
         self._write("release", [(520, 2, 0.07)], amp=0.22)
         self.voice_files = {}
         if self.say:
-            for event, words in self.WORDS.items():
+            from hud_item import ItemAnnouncer as _IA
+            from hud_rank import RankAnnouncer as _RA
+            preload = dict(self.WORDS)
+            preload.update({f"item_{k}": v for k, v in _IA.PHRASES.items() if k != "empty"})
+            preload.update({f"rank_{k}": v for k, v in _RA.PHRASES.items()})
+            for event, words in preload.items():
                 out = self.dir / f"voice_{event}.aiff"
                 try:
-                    subprocess.run([self.say, "-v", voice_name, "-r", "240", "-o", str(out), words],
+                    subprocess.run([self.say, "-v", voice_name, "-r", "210", "-o", str(out), words],
                                    check=True, timeout=20, stderr=subprocess.DEVNULL)
                     self.voice_files[event] = out
                 except Exception:
@@ -164,16 +170,54 @@ class Announcer:
         elif self.player and (self.dir / f"{event}.wav").exists():
             self.proc = subprocess.Popen([self.player, str(self.dir / f"{event}.wav")])
 
-    def say_text(self, phrase: str):
-        """Lower-priority status line (items, etc.). Never used for turn cues."""
-        if self.muted or not phrase or not self.say:
+    def _ensure_voice_file(self, key: str, words: str) -> Path | None:
+        """Pre-render a phrase with `say` once, then play with afplay (same path as Left/Right)."""
+        if key in self.voice_files and self.voice_files[key].exists():
+            return self.voice_files[key]
+        if not self.say:
+            return None
+        out = self.dir / f"voice_{key}.aiff"
+        try:
+            subprocess.run(
+                [self.say, "-v", self.voice_name, "-r", "240", "-o", str(out), words],
+                check=True, timeout=20, stderr=subprocess.DEVNULL,
+            )
+            self.voice_files[key] = out
+            return out
+        except Exception:
+            return None
+
+    def say_text(self, phrase: str, *, tag: str = "item"):
+        """Item / rank cue on its own audio channel (not killed by Left/Right ticks)."""
+        if self.muted or not phrase:
             return
-        if self.proc and self.proc.poll() is None:
-            self.proc.terminate()
-        self.proc = subprocess.Popen(
-            [self.say, "-v", self.voice_name, "-r", "240", phrase],
-            stderr=subprocess.DEVNULL,
-        )
+        if self.item_proc and self.item_proc.poll() is None:
+            self.item_proc.terminate()
+        key = None
+        from hud_item import ItemAnnouncer as _IA
+        from hud_rank import RankAnnouncer as _RA
+        for name, words in _IA.PHRASES.items():
+            if words == phrase:
+                key = f"item_{name}"
+                break
+        if key is None:
+            for name, words in _RA.PHRASES.items():
+                if words == phrase:
+                    key = f"rank_{name}"
+                    break
+        if key is None:
+            key = f"{tag}_" + "".join(ch if ch.isalnum() else "_" for ch in phrase.lower())
+        path = self.voice_files.get(key) or self._ensure_voice_file(key, phrase)
+        if path and self.player:
+            self.item_proc = subprocess.Popen([self.player, "-v", "1", str(path)])
+            print(f"[{tag}] {phrase}", flush=True)
+            return
+        if self.say:
+            self.item_proc = subprocess.Popen(
+                [self.say, "-v", self.voice_name, "-r", "210", phrase],
+                stderr=subprocess.DEVNULL,
+            )
+            print(f"[{tag}] {phrase} (say)", flush=True)
 
     def _play_file(self, name, *, slot="tick"):
         if self.muted or not self.player:
@@ -255,16 +299,18 @@ class Announcer:
 class Camera(threading.Thread):
     """Lit la caméra en continu et garde seulement la dernière image (aucun retard accumulé)."""
 
-    def __init__(self, src, is_file):
+    def __init__(self, src, is_file, crop=None):
         super().__init__(daemon=True)
         self.cap = cv2.VideoCapture(src)
         if not self.cap.isOpened():
             raise RuntimeError(f"Cannot open camera {src} (try another number)")
         self.is_file = is_file
+        self.crop = crop  # optional (x0,y0,x1,y1) for letterboxed recordings
         self.delay = 1 / (self.cap.get(cv2.CAP_PROP_FPS) or 30) if is_file else 0
         self.frame, self.running, self.flip = None, True, False
 
     def run(self):
+        from collect_items import apply_crop
         while self.running:
             ok, frame = self.cap.read()
             if not ok:
@@ -275,6 +321,9 @@ class Camera(threading.Thread):
                 continue
             if self.flip:                               # mirrored camera: flip back
                 frame = cv2.flip(frame, 1)
+            if self.crop is not None:
+                frame = apply_crop(frame, self.crop)
+                frame = cv2.resize(frame, (OUT_W, OUT_H))
             self.frame = (frame, time.time())
             if self.delay:
                 time.sleep(self.delay)
@@ -284,17 +333,21 @@ class Camera(threading.Thread):
 class Brain(threading.Thread):
     """Prédit en boucle sur la dernière image redressée, au rythme --hz.
 
-    Two heads on the same rectified frame:
+    Three heads on the same rectified frame:
       1) D3 → turn cues (high priority)
-      2) HUD item templates → speak only on change (low priority)
+      2) HUD item templates → speak only on change
+      3) HUD rank templates → speak only when place changes
     """
 
     def __init__(self, cam, predictor, announcer, hz):
         super().__init__(daemon=True)
         self.cam, self.predict, self.announcer, self.period = cam, predictor, announcer, 1 / hz
         self.item_announcer = ItemAnnouncer()
+        self.rank_announcer = RankAnnouncer()
         self.pending_item = None    # item phrase waiting until we are not in a turn
+        self.pending_rank = None    # rank phrase waiting if an item just spoke
         self.last_item = None       # last spoken / pending item name for the UI
+        self.last_rank = None
         self.H = None
         self.result = None          # (probas, label, latence_ms)
         self.history = deque(maxlen=60)
@@ -309,6 +362,9 @@ class Brain(threading.Thread):
             if self.active and self.cam is not None and self.cam.frame is not None:
                 frame, t_cap = self.cam.frame
                 flat = cv2.warpPerspective(frame, self.H, (OUT_W, OUT_H)) if self.H is not None else frame
+                # HUD heads: match on sharp rectified frame (blur hurts Continuity template scores)
+                item_phrase = self.item_announcer.update(flat)
+                rank_phrase = self.rank_announcer.update(flat)
                 if self.smooth > 0:                     # filmed screen: soften moire stripes and noise
                     flat = cv2.GaussianBlur(flat, (0, 0), self.smooth)
                 try:
@@ -322,14 +378,19 @@ class Brain(threading.Thread):
                 label = int(np.argmax(probs))
                 cue = self.announcer.update(probs)
 
-                # Item head: same frame, announce only on change, never over a turn cue
-                item_phrase = self.item_announcer.update(flat)
+                # Items first, then rank (same audio channel — one phrase per frame)
                 if item_phrase:
                     self.pending_item = item_phrase
                     self.last_item = item_phrase
-                if cue is None and self.pending_item and self.announcer.state == 1:
-                    self.announcer.say_text(self.pending_item)
+                if rank_phrase:
+                    self.pending_rank = rank_phrase
+                    self.last_rank = rank_phrase
+                if self.pending_item:
+                    self.announcer.say_text(self.pending_item, tag="item")
                     self.pending_item = None
+                elif self.pending_rank:
+                    self.announcer.say_text(self.pending_rank, tag="rank")
+                    self.pending_rank = None
 
                 if self.log:
                     self.log.add(flat, probs, label, self.announcer.state, cue)

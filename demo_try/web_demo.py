@@ -90,13 +90,15 @@ class Demo:
         self.stop()
         self.set_sound(sound)
         is_video = camera == "video"
-        self.cam = L.Camera(self.args.input if is_video else int(camera), is_video)
+        crop = getattr(self.args, "crop", None)
+        self.cam = L.Camera(self.args.input if is_video else int(camera), is_video, crop=crop if is_video else None)
         if is_video and self.args.input_start:
             self.cam.cap.set(cv2.CAP_PROP_POS_MSEC, self.args.input_start * 1000)
         self.cam.flip = self.args.flip
         self.cam.start()
         self.H = None
-        self.skip_calibration = is_video and not self.args.rectify_video
+        # Cropped letterbox videos are already a clean 1920x1080 game frame
+        self.skip_calibration = is_video and (crop is not None or not self.args.rectify_video)
         return {"ok": True, "skip_calibration": self.skip_calibration}
 
     def calibrate(self, corners):
@@ -120,6 +122,18 @@ class Demo:
             print(f"Logging this session to {self.brain.log.dir}", flush=True)
         self.brain.result = None
         self.announcer.reset()
+        if getattr(self.brain, "item_announcer", None):
+            self.brain.item_announcer.detector.reload()
+            self.brain.item_announcer.reset()
+            self.brain.pending_item = None
+            n = sum(len(v) for v in self.brain.item_announcer.detector.templates.values())
+            print(f"Item templates loaded: {n} images, {list(self.brain.item_announcer.detector.templates)}", flush=True)
+        if getattr(self.brain, "rank_announcer", None):
+            self.brain.rank_announcer.detector.reload()
+            self.brain.rank_announcer.reset()
+            self.brain.pending_rank = None
+            n = sum(len(v) for v in self.brain.rank_announcer.detector.templates.values())
+            print(f"Rank templates loaded: {n} images, {list(self.brain.rank_announcer.detector.templates)}", flush=True)
         self.brain.active = True
         return {"ok": True}
 
@@ -154,6 +168,16 @@ class Demo:
             probs, label, latency, _ = self.brain.result
             s.update(probs=[round(float(p), 4) for p in probs], label=label, latency=round(latency),
                      history=list(self.brain.history), state=self.announcer.state, event=self.announcer.last_event)
+            ia = getattr(self.brain, "item_announcer", None)
+            if ia is not None:
+                s["item"] = ia.last_raw
+                s["item_score"] = round(float(ia.last_score), 3)
+                s["item_pending"] = self.brain.pending_item
+            ra = getattr(self.brain, "rank_announcer", None)
+            if ra is not None:
+                s["rank"] = ra.last_raw
+                s["rank_score"] = round(float(ra.last_score), 3)
+                s["rank_pending"] = self.brain.pending_rank
         return s
 
     def view(self, kind):
@@ -236,6 +260,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--input", help="recorded video offered as a source (plan B)")
     ap.add_argument("--input-start", type=float, default=0, help="start the recorded video at this second")
+    ap.add_argument("--crop", help="letterbox crop x0,y0,x1,y1 then resize to 1920x1080 (e.g. 0,184,3420,2106)")
     ap.add_argument("--rectify-video", action="store_true", help="the recorded video is camera footage: calibrate it")
     ap.add_argument("--model", choices=("fast", "mirror", "full", "dummy"), default="mirror")
     ap.add_argument("--dummy", action="store_true", help="interface only, no model")
@@ -253,6 +278,9 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.dummy:
         a.model = "dummy"
+    if a.crop:
+        from collect_items import parse_crop
+        a.crop = parse_crop(a.crop)
     server = ThreadingHTTPServer(("127.0.0.1", a.port), handler(Demo(a)))
     url = f"http://localhost:{a.port}"
     print(f"Kartificial: open {url}  (Ctrl+C to stop)", flush=True)

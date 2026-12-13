@@ -60,3 +60,20 @@ Sur la Switch : Time Trial, Mario Kart Stadium, Mario + kart standard, **Smart S
 4. **Branché dans le live** (`Brain` dans `live_demo.py`) :
    - même frame redressée → D3 (virages) + templates item ;
    - l’item ne parle **que s’il change** et **seulement hors virage** (sinon il attend).
+
+## Classement (place en bas à droite)
+
+Même pipeline que les items, HUD `1st` / `2nd` / … :
+
+```bash
+# vidéo Mac letterbox (3420×2214) :
+python demo_try/collect_ranks.py --video "ta_video.mov" --crop 0,182,3420,2106
+python demo_try/test_rank_detector.py --video "ta_video.mov" --crop 0,182,3420,2106
+
+# capture déjà 16:9 (WhatsApp / Continuity / web demo) : pas de --crop
+python demo_try/collect_ranks.py --video "ta_video.mp4"
+python demo_try/test_rank_detector.py --video "ta_video.mp4"
+# trier demo_try/rank_crops/ → demo_try/rank_templates/1/  2/  3/ …
+```
+
+En live, une place n’est dite **qu’au changement** (`First`, `Second`, …). Templates `1`…`12` sont dans `demo_try/rank_templates/`. Relancer `web_demo.py` pour les recharger.

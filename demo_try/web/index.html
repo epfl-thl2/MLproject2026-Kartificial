@@ -180,6 +180,8 @@
       <span class="pill" style="background:rgba(61,220,151,.12); color:var(--green); font-weight:600"><span class="dot ok"></span>LIVE</span>
       <span class="pill">Latency <b id="latency">–</b></span>
       <span class="pill"><span id="hz">8</span>&nbsp;predictions / s</span>
+      <span class="pill">Item <b id="itemPill">–</b></span>
+      <span class="pill">Rank <b id="rankPill">–</b></span>
     </div>
   </header>
   <div class="grid">
@@ -334,6 +336,16 @@ async function pollLive() {
       lastLabel = l;
       s.probs.forEach((p, i) => { $('#bar' + i).style.width = (p * 100).toFixed(1) + '%'; $('#pct' + i).textContent = Math.round(p * 100) + '%'; });
       $('#latency').textContent = s.latency + ' ms';
+      if (s.item) {
+        $('#itemPill').textContent = `${s.item} (${s.item_score ?? '–'})`;
+      } else if (s.item_score != null) {
+        $('#itemPill').textContent = `– (${s.item_score})`;
+      }
+      if (s.rank) {
+        $('#rankPill').textContent = `${s.rank} (${s.rank_score ?? '–'})`;
+      } else if (s.rank_score != null) {
+        $('#rankPill').textContent = `– (${s.rank_score})`;
+      }
       const cells = $('#history').children, h = s.history.slice(-64), off = 64 - h.length;
       for (let i = 0; i < 64; i++) {
         const v = h[i - off];
