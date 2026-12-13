@@ -334,9 +334,9 @@ class Brain(threading.Thread):
     """Prédit en boucle sur la dernière image redressée, au rythme --hz.
 
     Three heads on the same rectified frame:
-      1) D3 → turn cues (high priority)
+      1) D3 → turn cues (highest priority)
       2) HUD item templates → speak only on change
-      3) HUD rank templates → speak only when place changes
+      3) HUD rank templates → "You are first" every 10 seconds
     """
 
     def __init__(self, cam, predictor, announcer, hz):
@@ -344,8 +344,8 @@ class Brain(threading.Thread):
         self.cam, self.predict, self.announcer, self.period = cam, predictor, announcer, 1 / hz
         self.item_announcer = ItemAnnouncer()
         self.rank_announcer = RankAnnouncer()
-        self.pending_item = None    # item phrase waiting until we are not in a turn
-        self.pending_rank = None    # rank phrase waiting if an item just spoke
+        self.pending_item = None    # item phrase waiting until direction is idle
+        self.pending_rank = None    # rank phrase waiting for direction, then item
         self.last_item = None       # last spoken / pending item name for the UI
         self.last_rank = None
         self.H = None
@@ -378,17 +378,27 @@ class Brain(threading.Thread):
                 label = int(np.argmax(probs))
                 cue = self.announcer.update(probs)
 
-                # Items first, then rank (same audio channel — one phrase per frame)
+                # Priority: direction (already spoken) → item → place
                 if item_phrase:
                     self.pending_item = item_phrase
                     self.last_item = item_phrase
                 if rank_phrase:
                     self.pending_rank = rank_phrase
                     self.last_rank = rank_phrase
-                if self.pending_item:
+                direction_busy = (
+                    self.announcer.state != 1
+                    or (self.announcer.proc is not None and self.announcer.proc.poll() is None)
+                )
+                item_busy = (
+                    self.announcer.item_proc is not None
+                    and self.announcer.item_proc.poll() is None
+                )
+                if direction_busy:
+                    pass
+                elif self.pending_item:
                     self.announcer.say_text(self.pending_item, tag="item")
                     self.pending_item = None
-                elif self.pending_rank:
+                elif self.pending_rank and not item_busy:
                     self.announcer.say_text(self.pending_rank, tag="rank")
                     self.pending_rank = None
 

@@ -49,7 +49,7 @@ Sur la Switch : Time Trial, Mario Kart Stadium, Mario + kart standard, **Smart S
    Vérifie `demo_try/item_crops/_preview_box.jpg` (rectangle vert = zone item).
 
 2. **Trier** les images dans `demo_try/item_templates/<nom>/`  
-   ex. `banana/`, `mushroom/`, `triple_mushroom/`, `empty/`.
+   ex. `banana/`, `mushroom/`, `golden_mushroom/`, `fire_flower/`, `red_shell/`, `triple_red_shell/`, `blue_shell/`, `star/`, `blooper/`, `bullet/`, `lightning/`, `empty/`.
 
 3. **Tester** :
    ```bash
@@ -59,7 +59,8 @@ Sur la Switch : Time Trial, Mario Kart Stadium, Mario + kart standard, **Smart S
 
 4. **Branché dans le live** (`Brain` dans `live_demo.py`) :
    - même frame redressée → D3 (virages) + templates item ;
-   - l’item ne parle **que s’il change** et **seulement hors virage** (sinon il attend).
+   - l’item ne parle **que s’il change** et **seulement hors virage** (sinon il attend) ;
+   - priorité audio : direction, puis icône, puis place.
 
 ## Classement (place en bas à droite)
 
@@ -76,4 +77,4 @@ python demo_try/test_rank_detector.py --video "ta_video.mp4"
 # trier demo_try/rank_crops/ → demo_try/rank_templates/1/  2/  3/ …
 ```
 
-En live, une place n’est dite **qu’au changement** (`First`, `Second`, …). Templates `1`…`12` sont dans `demo_try/rank_templates/`. Relancer `web_demo.py` pour les recharger.
+En live, la place est dite **toutes les 10 secondes** (`You are first`, `You are second`, …), après la direction et l’icône. Templates `1`…`12` sont dans `demo_try/rank_templates/`. Relancer `web_demo.py` pour les recharger.

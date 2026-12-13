@@ -9,6 +9,7 @@ Assumes a rectified fullscreen frame 1920x1080 (same as items / D3).
 """
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import cv2
@@ -103,34 +104,37 @@ class RankDetector:
 
 
 class RankAnnouncer:
-    """Speak only when the player's place *changes* (after a short confirm)."""
+    """Speak the current place every 10 seconds, after a short confirm."""
 
     PHRASES = {
-        "1": "First",
-        "2": "Second",
-        "3": "Third",
-        "4": "Fourth",
-        "5": "Fifth",
-        "6": "Sixth",
-        "7": "Seventh",
-        "8": "Eighth",
-        "9": "Ninth",
-        "10": "Tenth",
-        "11": "Eleventh",
-        "12": "Twelfth",
+        "1": "You are first",
+        "2": "You are second",
+        "3": "You are third",
+        "4": "You are fourth",
+        "5": "You are fifth",
+        "6": "You are sixth",
+        "7": "You are seventh",
+        "8": "You are eighth",
+        "9": "You are ninth",
+        "10": "You are tenth",
+        "11": "You are eleventh",
+        "12": "You are twelfth",
     }
+    INTERVAL_S = 10.0
     CONFIRM = 3          # place HUD flickers on Continuity; wait a bit more than items
     SOFT_MISS = 6
     HOLD_MISS = 16
 
-    def __init__(self, detector: RankDetector | None = None):
+    def __init__(self, detector: RankDetector | None = None, clock=None):
         self.detector = detector or RankDetector()
+        self.clock = clock or time.monotonic
         self.last_score = 0.0
         self.last_raw = None
         self._candidate = None
         self._confirm = 0
         self._miss = 0
-        self._announced = None
+        self._held = None
+        self._next_speak_at = 0.0
 
     def reset(self):
         self.last_score = 0.0
@@ -138,7 +142,8 @@ class RankAnnouncer:
         self._candidate = None
         self._confirm = 0
         self._miss = 0
-        self._announced = None
+        self._held = None
+        self._next_speak_at = 0.0
 
     def update(self, frame_bgr: np.ndarray) -> str | None:
         result = self.detector.predict(frame_bgr)
@@ -152,7 +157,7 @@ class RankAnnouncer:
                 self._candidate = None
                 self._confirm = 0
             if self._miss >= self.HOLD_MISS:
-                self._announced = None
+                self._held = None
             return None
 
         self._miss = 0
@@ -163,7 +168,10 @@ class RankAnnouncer:
             self._confirm = 1
         if self._confirm < self.CONFIRM:
             return None
-        if rank == self._announced:
+
+        self._held = rank
+        now = float(self.clock())
+        if now < self._next_speak_at:
             return None
-        self._announced = rank
-        return self.PHRASES.get(rank, rank)
+        self._next_speak_at = now + self.INTERVAL_S
+        return self.PHRASES.get(rank, f"You are {rank}")
