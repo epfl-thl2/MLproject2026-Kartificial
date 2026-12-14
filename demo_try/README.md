@@ -77,4 +77,4 @@ python demo_try/test_rank_detector.py --video "ta_video.mp4"
 # trier demo_try/rank_crops/ → demo_try/rank_templates/1/  2/  3/ …
 ```
 
-En live, la place est dite **toutes les 10 secondes** (`You are first`, `You are second`, …), après la direction et l’icône. Templates `1`…`12` sont dans `demo_try/rank_templates/`. Relancer `web_demo.py` pour les recharger.
+En live, la place est lue par le Ranking Sensor V3 et dite **toutes les 20 à 30 secondes** (`You're in first place.`, …), après la direction et l’icône. Les clips ElevenLabs sont dans `demo_try/voice_eleven/<id>.mp3` ; s’ils manquent, la démo retombe sur `say`.

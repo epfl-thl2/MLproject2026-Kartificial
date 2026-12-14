@@ -126,14 +126,14 @@ class Demo:
             self.brain.item_announcer.detector.reload()
             self.brain.item_announcer.reset()
             self.brain.pending_item = None
+            self.brain.pending_item_id = None
             n = sum(len(v) for v in self.brain.item_announcer.detector.templates.values())
             print(f"Item templates loaded: {n} images, {list(self.brain.item_announcer.detector.templates)}", flush=True)
         if getattr(self.brain, "rank_announcer", None):
-            self.brain.rank_announcer.detector.reload()
             self.brain.rank_announcer.reset()
             self.brain.pending_rank = None
-            n = sum(len(v) for v in self.brain.rank_announcer.detector.templates.values())
-            print(f"Rank templates loaded: {n} images, {list(self.brain.rank_announcer.detector.templates)}", flush=True)
+            self.brain.pending_rank_id = None
+            print("Rank sensor reset", flush=True)
         self.brain.active = True
         return {"ok": True}
 

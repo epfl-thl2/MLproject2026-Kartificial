@@ -17,6 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from screen_rectify import TARGET, OUT_W, OUT_H
 from hud_item import ItemAnnouncer
 from hud_rank import RankAnnouncer
+from ml.ranking import RankSensor
+
+VOICE_DIR = Path(__file__).resolve().parent / "voice_eleven"
 
 LABELS = ("LEFT", "STRAIGHT", "RIGHT")            # model order
 COLORS = ((235, 160, 60), (120, 200, 90), (60, 140, 245))  # BGR : bleu, vert, orange
@@ -95,9 +98,21 @@ class Announcer:
     STRONG = 0.70
     TICK_S = 0.5                    # ticks while inside a turn
     TICK_AFTER_WORD_S = 0.45        # let "Left"/"Right" finish before first tick
-    RELEASE_CLICK = True            # soft centred click when turn ends (not the word Straight)
-    WORDS = {"left": "Left", "right": "Right",
-             "left_again": "Left again", "right_again": "Right again"}
+    RELEASE_CLICK = True            # soft centred click when turn ends in beep mode
+    WORDS = {
+        "left": "Left!",
+        "right": "Right!",
+        "left_again": "Hold left!",
+        "right_again": "Hold right!",
+        "straight": "Straight!",
+    }
+    TURN_VOICE = {
+        "left": "voice_left",
+        "right": "voice_right",
+        "left_again": "voice_hold_left",
+        "right_again": "voice_hold_right",
+        "straight": "voice_straight",
+    }
 
     def __init__(self, confirm=2, voice_name="Samantha"):
         self.confirm, self.voice_name = confirm, voice_name
@@ -112,6 +127,7 @@ class Announcer:
         self.player = shutil.which("afplay") or shutil.which("aplay") or shutil.which("paplay")
         self.say = shutil.which("say")
         self.dir = Path(tempfile.mkdtemp(prefix="kart_sounds_"))
+        self._turn_queue = deque()
         # Entry cue (stronger) + hold ticks (short/soft) + release (centred)
         self._write("left", [(880, 0, 0.14)])
         self._write("right", [(880, 1, 0.14)])
@@ -121,20 +137,6 @@ class Announcer:
         self._write("tick_right", [(1200, 1, 0.045)], amp=0.28)
         self._write("release", [(520, 2, 0.07)], amp=0.22)
         self.voice_files = {}
-        if self.say:
-            from hud_item import ItemAnnouncer as _IA
-            from hud_rank import RankAnnouncer as _RA
-            preload = dict(self.WORDS)
-            preload.update({f"item_{k}": v for k, v in _IA.PHRASES.items() if k != "empty"})
-            preload.update({f"rank_{k}": v for k, v in _RA.PHRASES.items()})
-            for event, words in preload.items():
-                out = self.dir / f"voice_{event}.aiff"
-                try:
-                    subprocess.run([self.say, "-v", voice_name, "-r", "210", "-o", str(out), words],
-                                   check=True, timeout=20, stderr=subprocess.DEVNULL)
-                    self.voice_files[event] = out
-                except Exception:
-                    pass
 
     def _write(self, name, parts, rate=44100, amp=0.6):
         chunks = []
@@ -155,31 +157,71 @@ class Announcer:
         self.ema = None
         self.last_cue_time = time.time()
         self.last_tick_time = 0.0
+        self._turn_queue.clear()
+
+    def turn_busy(self) -> bool:
+        playing = self.proc is not None and self.proc.poll() is None
+        return playing or bool(self._turn_queue)
+
+    def pump(self):
+        """Play the next turn cue only after the current one has finished."""
+        if self.muted or not self.voice:
+            return
+        if self.proc and self.proc.poll() is None:
+            return
+        if self._turn_queue:
+            self._start_turn_voice(self._turn_queue.popleft())
+
+    def _clip(self, voice_id: str, words: str) -> Path | None:
+        mp3 = VOICE_DIR / f"{voice_id}.mp3"
+        if mp3.is_file():
+            return mp3
+        return self._ensure_voice_file(voice_id, words)
+
+    def _start_turn_voice(self, event: str):
+        words = self.WORDS.get(event)
+        voice_id = self.TURN_VOICE.get(event)
+        if not words or not voice_id:
+            return
+        if self.item_proc and self.item_proc.poll() is None:
+            self.item_proc.terminate()
+        path = self._clip(voice_id, words)
+        if path and self.player:
+            self.proc = subprocess.Popen([self.player, str(path)])
+            return
+        if self.say:
+            self.proc = subprocess.Popen(
+                [self.say, "-v", self.voice_name, "-r", "210", words],
+                stderr=subprocess.DEVNULL,
+            )
 
     def play(self, event):
-        """Spoken / entry cue. Interrupts the previous entry cue, not the hold ticks."""
+        """Turn cue. A clip already speaking is never cut; the next cue waits."""
         if self.muted:
+            return
+        if self.voice:
+            if self.proc and self.proc.poll() is None:
+                if not self._turn_queue or self._turn_queue[-1] != event:
+                    self._turn_queue.append(event)
+                return
+            self._start_turn_voice(event)
             return
         if self.proc and self.proc.poll() is None:
             self.proc.terminate()
-        if self.voice and event in self.voice_files and self.player:
-            self.proc = subprocess.Popen([self.player, str(self.voice_files[event])])
-        elif self.voice and event in self.WORDS and self.say:
-            self.proc = subprocess.Popen([self.say, "-v", self.voice_name, "-r", "240", self.WORDS[event]],
-                                         stderr=subprocess.DEVNULL)
-        elif self.player and (self.dir / f"{event}.wav").exists():
+        if self.player and (self.dir / f"{event}.wav").exists():
             self.proc = subprocess.Popen([self.player, str(self.dir / f"{event}.wav")])
 
     def _ensure_voice_file(self, key: str, words: str) -> Path | None:
-        """Pre-render a phrase with `say` once, then play with afplay (same path as Left/Right)."""
-        if key in self.voice_files and self.voice_files[key].exists():
-            return self.voice_files[key]
+        """Fallback: render the phrase once with macOS `say` when the mp3 is missing."""
+        cached = self.voice_files.get(key)
+        if cached is not None and cached.exists():
+            return cached
         if not self.say:
             return None
         out = self.dir / f"voice_{key}.aiff"
         try:
             subprocess.run(
-                [self.say, "-v", self.voice_name, "-r", "240", "-o", str(out), words],
+                [self.say, "-v", self.voice_name, "-r", "210", "-o", str(out), words],
                 check=True, timeout=20, stderr=subprocess.DEVNULL,
             )
             self.voice_files[key] = out
@@ -187,29 +229,16 @@ class Announcer:
         except Exception:
             return None
 
-    def say_text(self, phrase: str, *, tag: str = "item"):
-        """Item / rank cue on its own audio channel (not killed by Left/Right ticks)."""
-        if self.muted or not phrase:
+    def say_text(self, phrase: str, *, tag: str = "item", voice_id: str | None = None):
+        """Item / rank cue. Never starts while a turn clip is speaking."""
+        if self.muted or not phrase or self.turn_busy():
             return
         if self.item_proc and self.item_proc.poll() is None:
             self.item_proc.terminate()
-        key = None
-        from hud_item import ItemAnnouncer as _IA
-        from hud_rank import RankAnnouncer as _RA
-        for name, words in _IA.PHRASES.items():
-            if words == phrase:
-                key = f"item_{name}"
-                break
-        if key is None:
-            for name, words in _RA.PHRASES.items():
-                if words == phrase:
-                    key = f"rank_{name}"
-                    break
-        if key is None:
-            key = f"{tag}_" + "".join(ch if ch.isalnum() else "_" for ch in phrase.lower())
-        path = self.voice_files.get(key) or self._ensure_voice_file(key, phrase)
+        key = voice_id or f"{tag}_" + "".join(ch if ch.isalnum() else "_" for ch in phrase.lower())
+        path = self._clip(key, phrase)
         if path and self.player:
-            self.item_proc = subprocess.Popen([self.player, "-v", "1", str(path)])
+            self.item_proc = subprocess.Popen([self.player, str(path)])
             print(f"[{tag}] {phrase}", flush=True)
             return
         if self.say:
@@ -279,10 +308,15 @@ class Announcer:
         self.state, self.pending, self.count = target, None, 0
         if target == 1:                                  # leave turn → stop holding
             self.turn_end, self.last_turn = now, previous
-            event = "release" if (self.RELEASE_CLICK and now - self.turn_start >= self.MIN_TURN_S) else None
-            if event:
-                self._play_file("release", slot="tick")
+            if self.voice:
+                event = "straight"
+                self.play(event)
                 self.last_event = event
+            else:
+                event = "release" if (self.RELEASE_CLICK and now - self.turn_start >= self.MIN_TURN_S) else None
+                if event:
+                    self._play_file("release", slot="tick")
+                    self.last_event = event
         else:
             side = "left" if target == 0 else "right"
             again = previous == 1 and self.last_turn == target and now - self.turn_end < self.AGAIN_S
@@ -336,16 +370,19 @@ class Brain(threading.Thread):
     Three heads on the same rectified frame:
       1) D3 → turn cues (highest priority)
       2) HUD item templates → speak only on change
-      3) HUD rank templates → "You are first" every 10 seconds
+      3) Ranking Sensor V3 → place phrase every 20 to 30 seconds
     """
 
     def __init__(self, cam, predictor, announcer, hz):
         super().__init__(daemon=True)
         self.cam, self.predict, self.announcer, self.period = cam, predictor, announcer, 1 / hz
         self.item_announcer = ItemAnnouncer()
-        self.rank_announcer = RankAnnouncer()
+        self.rank_sensor = RankSensor.load(clock=time.time)
+        self.rank_announcer = RankAnnouncer(sensor=self.rank_sensor, clock=time.time)
         self.pending_item = None    # item phrase waiting until direction is idle
+        self.pending_item_id = None
         self.pending_rank = None    # rank phrase waiting for direction, then item
+        self.pending_rank_id = None
         self.last_item = None       # last spoken / pending item name for the UI
         self.last_rank = None
         self.H = None
@@ -363,8 +400,9 @@ class Brain(threading.Thread):
                 frame, t_cap = self.cam.frame
                 flat = cv2.warpPerspective(frame, self.H, (OUT_W, OUT_H)) if self.H is not None else frame
                 # HUD heads: match on sharp rectified frame (blur hurts Continuity template scores)
+                self.announcer.pump()
                 item_phrase = self.item_announcer.update(flat)
-                rank_phrase = self.rank_announcer.update(flat)
+                rank_phrase = self.rank_announcer.update(flat, captured_at=t_cap)
                 if self.smooth > 0:                     # filmed screen: soften moire stripes and noise
                     flat = cv2.GaussianBlur(flat, (0, 0), self.smooth)
                 try:
@@ -381,14 +419,13 @@ class Brain(threading.Thread):
                 # Priority: direction (already spoken) → item → place
                 if item_phrase:
                     self.pending_item = item_phrase
+                    self.pending_item_id = self.item_announcer.last_voice_id
                     self.last_item = item_phrase
                 if rank_phrase:
                     self.pending_rank = rank_phrase
+                    self.pending_rank_id = self.rank_announcer.last_voice_id
                     self.last_rank = rank_phrase
-                direction_busy = (
-                    self.announcer.state != 1
-                    or (self.announcer.proc is not None and self.announcer.proc.poll() is None)
-                )
+                direction_busy = self.announcer.state != 1 or self.announcer.turn_busy()
                 item_busy = (
                     self.announcer.item_proc is not None
                     and self.announcer.item_proc.poll() is None
@@ -396,11 +433,17 @@ class Brain(threading.Thread):
                 if direction_busy:
                     pass
                 elif self.pending_item:
-                    self.announcer.say_text(self.pending_item, tag="item")
+                    self.announcer.say_text(
+                        self.pending_item, tag="item", voice_id=self.pending_item_id
+                    )
                     self.pending_item = None
+                    self.pending_item_id = None
                 elif self.pending_rank and not item_busy:
-                    self.announcer.say_text(self.pending_rank, tag="rank")
+                    self.announcer.say_text(
+                        self.pending_rank, tag="rank", voice_id=self.pending_rank_id
+                    )
                     self.pending_rank = None
+                    self.pending_rank_id = None
 
                 if self.log:
                     self.log.add(flat, probs, label, self.announcer.state, cue)
@@ -457,6 +500,12 @@ class App:
         self.state = "live" if self.args.no_rectify else "calib"
         self.clicks = []
         self.brain.active = self.state == "live"
+        if self.state == "live":
+            self.announcer.reset()
+            self.brain.item_announcer.reset()
+            self.brain.rank_announcer.reset()
+            self.brain.pending_item = None
+            self.brain.pending_rank = None
 
     def screen_home(self, c):
         text(c, "KARTIFICIAL", (410, 230), 2.2, (255, 255, 255), 4)
@@ -525,6 +574,11 @@ class App:
                 elif k in (13, 10) and len(self.clicks) == 4:
                     self.brain.H = cv2.getPerspectiveTransform(np.float32(self.clicks), TARGET)
                     self.state, self.brain.active = "live", True
+                    self.announcer.reset()
+                    self.brain.item_announcer.reset()
+                    self.brain.rank_announcer.reset()
+                    self.brain.pending_item = None
+                    self.brain.pending_rank = None
             elif self.state == "live":
                 if k == ord("c") and not self.args.no_rectify:
                     self.brain.active, self.state, self.clicks = False, "calib", []

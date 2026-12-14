@@ -1,14 +1,11 @@
-"""Detect the player's race position from the bottom-right HUD.
+"""Announce the player's race position.
 
-Pipeline:
-  1. Collect crops:  python demo_try/collect_ranks.py --video race.mov --crop ...
-  2. Sort crops into demo_try/rank_templates/<1-12>/*.jpg
-  3. Match live:     RankDetector().predict(frame_bgr_1920x1080)
-
-Assumes a rectified fullscreen frame 1920x1080 (same as items / D3).
+Live place detection uses the Ranking Sensor V3 in ml.ranking.
+This module only decides when and which place phrase to speak.
 """
 from __future__ import annotations
 
+import random
 import time
 from pathlib import Path
 
@@ -18,7 +15,7 @@ import numpy as np
 # Bottom-right place indicator (1st / 2nd / ...) on 1920x1080 MK8DX
 RANK_BOX = (1550, 840, 1915, 1075)  # x0, y0, x1, y1
 TEMPLATES_DIR = Path(__file__).resolve().parent / "rank_templates"
-SCALES = (0.85, 0.92, 1.0, 1.08, 1.15)
+SCALES = (1.0,)
 
 
 def crop_rank(frame_bgr: np.ndarray, box=RANK_BOX) -> np.ndarray:
@@ -45,10 +42,12 @@ class RankDetector:
     def __init__(self, templates_dir: Path = TEMPLATES_DIR, threshold: float = 0.52):
         self.threshold = threshold
         self.templates: dict[str, list[np.ndarray]] = {}
+        self._scaled: dict[str, list[list[np.ndarray]]] = {}
         self.reload(templates_dir)
 
     def reload(self, templates_dir: Path = TEMPLATES_DIR):
         self.templates = {}
+        self._scaled = {}
         root = Path(templates_dir)
         if not root.is_dir():
             return
@@ -62,6 +61,17 @@ class RankDetector:
                     imgs.append(_prepare(img))
             if imgs:
                 self.templates[folder.name] = imgs
+                self._scaled[folder.name] = [
+                    [
+                        cv2.resize(
+                            ref,
+                            (max(8, int(ref.shape[1] * scale)), max(8, int(ref.shape[0] * scale))),
+                            interpolation=cv2.INTER_AREA,
+                        )
+                        for scale in SCALES
+                    ]
+                    for ref in imgs
+                ]
 
     @property
     def ready(self) -> bool:
@@ -81,15 +91,12 @@ class RankDetector:
         pad = 10
         search = cv2.copyMakeBorder(gray, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
         best_name, best_score, second_score = None, -1.0, -1.0
-        for name, refs in self.templates.items():
+        for name, refs in self._scaled.items():
             class_best = -1.0
-            for ref in refs:
-                for scale in SCALES:
-                    tw = max(8, int(ref.shape[1] * scale))
-                    th = max(8, int(ref.shape[0] * scale))
-                    if tw >= search.shape[1] or th >= search.shape[0]:
+            for variants in refs:
+                for templ in variants:
+                    if templ.shape[1] >= search.shape[1] or templ.shape[0] >= search.shape[0]:
                         continue
-                    templ = cv2.resize(ref, (tw, th), interpolation=cv2.INTER_AREA)
                     score = float(cv2.matchTemplate(search, templ, cv2.TM_CCOEFF_NORMED).max())
                     if score > class_best:
                         class_best = score
@@ -104,74 +111,79 @@ class RankDetector:
 
 
 class RankAnnouncer:
-    """Speak the current place every 10 seconds, after a short confirm."""
+    """Speak the current place every 20 to 30 seconds."""
 
     PHRASES = {
-        "1": "You are first",
-        "2": "You are second",
-        "3": "You are third",
-        "4": "You are fourth",
-        "5": "You are fifth",
-        "6": "You are sixth",
-        "7": "You are seventh",
-        "8": "You are eighth",
-        "9": "You are ninth",
-        "10": "You are tenth",
-        "11": "You are eleventh",
-        "12": "You are twelfth",
+        "1": "You're in first place.",
+        "2": "You're in second place.",
+        "3": "You're in third place.",
+        "4": "You're in fourth place.",
+        "5": "You're in fifth place.",
+        "6": "You're in sixth place.",
+        "7": "You're in seventh place.",
+        "8": "You're in eighth place.",
+        "9": "You're in ninth place.",
+        "10": "You're in tenth place.",
+        "11": "You're in eleventh place.",
+        "12": "You're in twelfth place.",
     }
-    INTERVAL_S = 10.0
-    CONFIRM = 3          # place HUD flickers on Continuity; wait a bit more than items
-    SOFT_MISS = 6
-    HOLD_MISS = 16
+    SPECIALS = {
+        "1": ("rank_1_special", "First place! You're the king!"),
+        "2": ("rank_2_special", "Second! Push, push, push!"),
+        "12": ("rank_12_special", "Last place! Fight back!"),
+    }
+    SIUU = ("rank_7_siuu", "You're seventh… SIUUUU!")
+    INTERVAL_MIN_S = 20.0
+    INTERVAL_MAX_S = 30.0
+    SPECIAL_CHANCE = 1.0 / 3.0
 
-    def __init__(self, detector: RankDetector | None = None, clock=None):
-        self.detector = detector or RankDetector()
-        self.clock = clock or time.monotonic
+    def __init__(self, sensor=None, clock=None, rng=None):
+        self.sensor = sensor
+        self.clock = clock or time.time
+        self.rng = rng or random.Random()
         self.last_score = 0.0
         self.last_raw = None
-        self._candidate = None
-        self._confirm = 0
-        self._miss = 0
+        self.last_voice_id = None
         self._held = None
         self._next_speak_at = 0.0
+        self._siuu_played = False
 
     def reset(self):
         self.last_score = 0.0
         self.last_raw = None
-        self._candidate = None
-        self._confirm = 0
-        self._miss = 0
+        self.last_voice_id = None
         self._held = None
         self._next_speak_at = 0.0
+        self._siuu_played = False
+        if self.sensor is not None:
+            self.sensor.reset()
 
-    def update(self, frame_bgr: np.ndarray) -> str | None:
-        result = self.detector.predict(frame_bgr)
-        rank = result.get("rank")
-        self.last_score = float(result.get("score") or 0.0)
-        self.last_raw = rank
+    def _cue(self, rank: str) -> tuple[str, str]:
+        if rank == "7" and not self._siuu_played:
+            self._siuu_played = True
+            return self.SIUU
+        special = self.SPECIALS.get(rank)
+        if special and self.rng.random() < self.SPECIAL_CHANCE:
+            return special
+        return f"rank_{rank}", self.PHRASES.get(rank, f"You're in place {rank}.")
 
-        if rank is None:
-            self._miss += 1
-            if self._miss >= self.SOFT_MISS:
-                self._candidate = None
-                self._confirm = 0
-            if self._miss >= self.HOLD_MISS:
-                self._held = None
+    def update(self, frame_bgr: np.ndarray, captured_at: float | None = None) -> str | None:
+        if self.sensor is None:
             return None
-
-        self._miss = 0
-        if rank == self._candidate:
-            self._confirm += 1
-        else:
-            self._candidate = rank
-            self._confirm = 1
-        if self._confirm < self.CONFIRM:
+        stamp = float(self.clock() if captured_at is None else captured_at)
+        self.sensor.update(frame_bgr, stamp)
+        current = self.sensor.snapshot().current
+        rank = str(current.rank) if current is not None else None
+        self.last_score = float(current.confidence) if current is not None else 0.0
+        self.last_raw = rank
+        if rank is None:
             return None
 
         self._held = rank
         now = float(self.clock())
         if now < self._next_speak_at:
             return None
-        self._next_speak_at = now + self.INTERVAL_S
-        return self.PHRASES.get(rank, f"You are {rank}")
+        voice_id, phrase = self._cue(rank)
+        self.last_voice_id = voice_id
+        self._next_speak_at = now + self.rng.uniform(self.INTERVAL_MIN_S, self.INTERVAL_MAX_S)
+        return phrase
