@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from collect_items import apply_crop, parse_crop
-from hud_item import ITEM_BOX, ItemAnnouncer, ItemDetector, crop_item
+from hud_item import ItemAnnouncer, ItemDetector
 
 
 def main():
@@ -36,6 +36,8 @@ def main():
     ann = ItemAnnouncer(det)
 
     cap = cv2.VideoCapture(str(args.video))
+    if not cap.isOpened():
+        sys.exit(f"Cannot open video: {args.video}")
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
     step = max(1, int(round(fps * args.every)))
     i, t0 = 0, time.perf_counter()
@@ -50,15 +52,15 @@ def main():
             frame = apply_crop(frame, args.crop)
             frame = cv2.resize(frame, (1920, 1080))
             result = det.predict(frame)
-            phrase = ann.update(frame)
             ts = i / fps
+            phrase = ann.observe(result, captured_at=ts)
             if phrase:
                 print(f"{ts:6.1f}s  SAY  {phrase}  (score {result['score']:.2f})")
             elif result["item"]:
                 print(f"{ts:6.1f}s  hold {result['item']}  (score {result['score']:.2f})")
             if args.show:
                 view = result["crop"].copy()
-                label = result["item"] or "?"
+                label = result["item"] or result.get("reason") or "uncertain"
                 cv2.putText(view, f"{label} {result['score']:.2f}", (8, 24),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
                 cv2.imshow("item", view)

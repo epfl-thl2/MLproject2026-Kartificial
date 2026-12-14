@@ -401,7 +401,9 @@ class Brain(threading.Thread):
                 flat = cv2.warpPerspective(frame, self.H, (OUT_W, OUT_H)) if self.H is not None else frame
                 # HUD heads: match on sharp rectified frame (blur hurts Continuity template scores)
                 self.announcer.pump()
-                item_phrase = self.item_announcer.update(flat)
+                item_phrase = self.item_announcer.update(flat, captured_at=t_cap)
+                if self.pending_item and not self.item_announcer.pending_is_held(self.pending_item_id):
+                    self.pending_item = self.pending_item_id = None
                 rank_phrase = self.rank_announcer.update(flat, captured_at=t_cap)
                 if self.smooth > 0:                     # filmed screen: soften moire stripes and noise
                     flat = cv2.GaussianBlur(flat, (0, 0), self.smooth)
@@ -432,7 +434,7 @@ class Brain(threading.Thread):
                 )
                 if direction_busy:
                     pass
-                elif self.pending_item:
+                elif self.pending_item and self.item_announcer.pending_is_current(self.pending_item_id):
                     self.announcer.say_text(
                         self.pending_item, tag="item", voice_id=self.pending_item_id
                     )

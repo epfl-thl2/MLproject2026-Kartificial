@@ -62,6 +62,8 @@ Sur la Switch : Time Trial, Mario Kart Stadium, Mario + kart standard, **Smart S
    - l’item ne parle **que s’il change** et **seulement hors virage** (sinon il attend) ;
    - priorité audio : direction, puis icône, puis place.
 
+Le [rapport de détection des objets](rapport_detection_objets.md) décrit les filtres de présence du disque, de couleur et de stabilité après la roulette, ainsi que les résultats des rejeux.
+
 ## Classement (place en bas à droite)
 
 Même pipeline que les items, HUD `1st` / `2nd` / … :
