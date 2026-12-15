@@ -93,9 +93,9 @@ class Announcer:
       click  = release / recenter; Smart Steering does the rest
     """
 
-    ENTER, EXIT, AGAIN_S, MIN_TURN_S = 0.47, 0.35, 3.0, 0.25
+    ENTER, EXIT, AGAIN_S, MIN_TURN_S = 0.60, 0.35, 3.0, 0.25   # was 0.47: announced too early (15/12 replay)
     SWITCH, SWITCH_CONFIRM, EMA = 0.65, 4, 0.5
-    STRONG = 0.70
+    STRONG = 0.80                   # was 0.70
     TICK_S = 0.5                    # ticks while inside a turn
     TICK_AFTER_WORD_S = 0.45        # let "Left"/"Right" finish before first tick
     RELEASE_CLICK = True            # soft centred click when turn ends in beep mode
@@ -309,9 +309,7 @@ class Announcer:
         if target == 1:                                  # leave turn → stop holding
             self.turn_end, self.last_turn = now, previous
             if self.voice:
-                event = "straight"
-                self.play(event)
-                self.last_event = event
+                event = None                             # back to straight: silence, the ticks just stop
             else:
                 event = "release" if (self.RELEASE_CLICK and now - self.turn_start >= self.MIN_TURN_S) else None
                 if event:
