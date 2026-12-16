@@ -1,6 +1,6 @@
 # Kartificial
 
-Kartificial is a prototype voice copilot for people with visual impairments playing Mario Kart 8 Deluxe. It watches a gameplay capture and announces turns, held items and race position. The player keeps control of the kart. The integrated demo was designed around Smart Steering and English cues. This is an EPFL CS-433 Machine Learning for Science project.
+Kartificial is a prototype voice copilot for people with visual impairments playing Mario Kart 8 Deluxe. It watches a gameplay capture and announces turns, held items and race position. The player keeps control of the kart. The integrated demo was designed around Smart Steering and English cues. This is an EPFL CS-433 Machine Learning project.
 
 ## System architecture
 
@@ -16,7 +16,7 @@ flowchart LR
     F --> G[Local audio clips and status]
 ```
 
-P1 prepares supervised labels offline. P2 learns LEFT, STRAIGHT and RIGHT from the current image. P3 rectifies the capture and schedules cues. The web demo reads the latest frame in an target loop of eight observations per second. The offline P1 and D3 video tools run at 5 Hz. Actual live throughput depends on capture and inference speed.
+The labeling pipeline prepares supervised labels offline. The direction model learns LEFT, STRAIGHT and RIGHT from the current image. The live application rectifies the capture and schedules cues. The web demo reads the latest frame in a target loop of eight observations per second. The offline labeling and D3 video tools run at 5 Hz. Actual live throughput depends on capture and inference speed.
 
 ## Repository structure
 
@@ -52,13 +52,13 @@ python -m ml.d3 fetch
 
 For the historical Windows GPU setup, use the same first command with `https://download.pytorch.org/whl/cu130` as the index. On macOS, use `python -m pip install -r requirements.txt` to select native wheels, and use `--device cpu` as the portable option. The clean Windows CPU check used PyTorch 2.9.1+cpu, torchvision 0.24.1+cpu, NumPy 2.4.6, Pillow 13.0.0, OpenCV 4.14.0.94 and scikit-learn 1.9.1. The historical GPU evaluation used PyTorch 2.9.1+cu130 on an NVIDIA GeForce RTX 4090 Laptop GPU.
 
-Install [FFmpeg](https://ffmpeg.org/download.html) with `libx264` to use the P1 video commands and export an annotated D3 MP4. FFmpeg 9.0.2 was used in the Windows check. Put it on PATH or supply `--ffmpeg` where available. Install one OpenCV distribution per environment. The full requirements select the desktop build for the OpenCV UI.
+Install [FFmpeg](https://ffmpeg.org/download.html) with `libx264` to use the labeling video commands and export an annotated D3 MP4. FFmpeg 9.0.2 was used in the Windows check. Put it on PATH or supply `--ffmpeg` where available. Install one OpenCV distribution per environment. The full requirements select the desktop build for the OpenCV UI.
 
 The integrated voice demo targets macOS `afplay` for the shipped MP3 files and `say` for fallback speech. On other systems the web app can run in mute mode. Camera availability depends on the operating system, permissions and capture device.
 
 ## Dataset sources and preparation
 
-The team's [Kartificial dataset folder](https://drive.google.com/drive/folders/1tNVUVE-Yofwk_gwPlgE_Ovv5LK-IOcLc) lists `kart_dataset_v3_final.zip`, the P1 dataset from 25 November 2026. Download that named archive to `data/kart_dataset_v3_final.zip`. The [P1 dataset notes](p1/minimap/README.md) give the gameplay sources and capture conventions. Source videos are credited to ghostsofsociety and No More Lines. The v2 and v5 archives belong to separate experiments.
+The team's [Kartificial dataset folder](https://drive.google.com/drive/folders/1tNVUVE-Yofwk_gwPlgE_Ovv5LK-IOcLc) lists `kart_dataset_v3_final.zip`, our dataset from 25 November 2026. Download that named archive to `data/kart_dataset_v3_final.zip`. The [dataset notes](p1/minimap/README.md) give the gameplay sources and capture conventions. Source videos are credited to ghostsofsociety and No More Lines. The v2 and v5 archives belong to separate experiments.
 
 ```sh
 python -m reproduction.prepare_v3 data/train-val.csv --archive data/kart_dataset_v3_final.zip --dataset-root data/v3
@@ -76,7 +76,7 @@ All captures of a circuit are assigned to the same split. The fixed [train](repr
 
 ## Automatic labeling
 
-P1 samples at 5 Hz, extracts a 448 × 314 road crop and tracks the player's icon on the minimap. The pipeline filters non-race frames and smooths the positions with a five-sample centered median and a three-sample centered mean. For time *t*, it compares the two chords from *t* to *t* + 0.6 s and from *t* + 0.6 s to *t* + 1.6 s. Angles below −15° are LEFT, above +15° are RIGHT and the intervening range is STRAIGHT. P1 removes unusable trajectories and the end of each race. Future positions are used in label generation. Both shipped direction architectures take current-frame pixels.
+The labeling pipeline samples at 5 Hz, extracts a 448 × 314 road crop and tracks the player's icon on the minimap. The pipeline filters non-race frames and smooths the positions with a five-sample centered median and a three-sample centered mean. For time *t*, it compares the two chords from *t* to *t* + 0.6 s and from *t* + 0.6 s to *t* + 1.6 s. Angles below −15° are LEFT, above +15° are RIGHT and the intervening range is STRAIGHT. It removes unusable trajectories and the end of each race. Future positions are used in label generation. Both shipped direction architectures take current-frame pixels.
 
 Use a pretrimmed 16:9 race and a template of the correct player icon at the reference scale for the portable labeling example.
 
@@ -153,7 +153,7 @@ Open the web page at [localhost:8000](http://localhost:8000), select the camera 
 
 ## Results and limitations
 
-All rows below are measured on the same **historical P1 validation split**. The last row uses the full D3 ensemble.
+All rows below are measured on the same **historical validation split**. The last row uses the full D3 ensemble.
 
 | Direction method | Accuracy | Macro-F1 |
 | --- | ---: | ---: |
@@ -170,6 +170,6 @@ D3 predicted 3,122 of 3,897 frames correctly, with 370 false turns, 378 missed t
 - Oquab et al., *DINOv2: Learning Robust Visual Features without Supervision*. The [pinned implementation and pretrained ViT-S/14](https://github.com/facebookresearch/dinov2/tree/7764ea0f912e53c92e82eb78a2a1631e92725fc8) are by Meta AI. [Paper](https://arxiv.org/abs/2304.07193)
 - He et al., *Deep Residual Learning for Image Recognition*. The ResNet18 experiments initialize using the Torchvision implementation and ImageNet weights. [Paper](https://arxiv.org/abs/1512.03385) · [Torchvision ResNet18](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html)
 - [PyTorch](https://pytorch.org/), [Torchvision](https://github.com/pytorch/vision), [NumPy](https://numpy.org/), [Pillow](https://python-pillow.org/), [OpenCV](https://opencv.org/), [scikit-learn](https://scikit-learn.org/) and [FFmpeg](https://ffmpeg.org/) provide training, preprocessing, evaluation and video support. [ElevenLabs](https://elevenlabs.io/) generated the shipped speech clips.
-- Thanks to the gameplay creators listed in the [P1 source table](p1/minimap/README.md) and the [EPFL Machine Learning course](https://www.epfl.ch/labs/mlo/machine-learning-cs-433/). Mario Kart 8 Deluxe and its game artwork belong to Nintendo.
+- Thanks to the gameplay creators listed in the [dataset source table](p1/minimap/README.md) and the [EPFL Machine Learning course](https://www.epfl.ch/labs/mlo/machine-learning-cs-433/). Mario Kart 8 Deluxe and its game artwork belong to Nintendo.
 
 See the [submission checklist](SUBMISSION_CHECKLIST.md) for verification and remaining limitations.

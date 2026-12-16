@@ -70,3 +70,15 @@ Exclus : menus, compte à rebours, arrivée, et les courses où le joueur avait 
 ## Évaluation
 
 Mesurer aussi le score du modèle sur `annotations_manuelles.csv` : c'est une référence faite à la main, indépendante de la minimap.
+
+## Extension v5 et nettoyage v5.1 (expérience séparée)
+
+Le modèle remis est entraîné sur v3 ; cette extension n'entre pas dans les résultats reproduits.
+
+- **v5** : 62 877 images, 87 circuits (47 du jeu de base + 40 du Booster Course Pass), en ajoutant aux sources ci-dessus [YTSunny](https://www.youtube.com/watch?v=krN6lZMa9hQ) (6 circuits) et les 6 vidéos DLC de UTAGaming ([1](https://www.youtube.com/watch?v=mUVgGTsKc3U), [2](https://www.youtube.com/watch?v=NaW1q1fy4fE), [3](https://www.youtube.com/watch?v=1Z4z0byIBDc), [4](https://www.youtube.com/watch?v=_sHjutNVZ18), [5](https://www.youtube.com/watch?v=AVqyDZM7_j4), [6](https://www.youtube.com/watch?v=fldMejUoKSc)). Icônes des pilotes de ces vidéos : `tools/icons/` (`--icon`). Si la minimap est ailleurs : `MINIMAP_BOX="x0,y0,x1,y1"`.
+- **v5.1** : `tools/filter_lost_tracking.py` retire les labels dont la fenêtre (t−3 … t+10) contient une position perdue (score < 0,6 ou saut > 30 px). 577 images retirées (0,9 %), surtout sur des circuits DLC (Waluigi Pinball, Koopa Cape, DK Snowboard) ; reste 62 300 images.
+
+```sh
+python3 tools/filter_lost_tracking.py labels.csv pistes.csv OUT_DIR
+```
+

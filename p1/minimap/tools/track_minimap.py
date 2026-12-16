@@ -17,7 +17,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+import os
 SEARCH_BOX = (1380, 520, 1860, 960)   # zone de la minimap (image 1920x1012)
+# Autre disposition (vidéos DLC du dataset v5, minimap ailleurs) :
+# MINIMAP_BOX="x0,y0,x1,y1" python3 track_minimap.py ...   (sans la variable : v3 inchangé)
+if os.environ.get("MINIMAP_BOX"):
+    SEARCH_BOX = tuple(int(v) for v in os.environ["MINIMAP_BOX"].split(","))
 R = 34                                 # demi-taille du template (68x68)
 RING = (24, 31)                        # rayons intérieur/extérieur de l'anneau
 

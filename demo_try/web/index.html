@@ -6,196 +6,259 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kartificial</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wdth,wght@0,50..150,100..900;1,50..150,100..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0A0E14; --panel:#101722; --line:#1E2A38; --btn:#131B26; --btnline:#2A3A4E;
-          --text:#E8EEF5; --muted:#8A9BB0; --soft:#B7C4D3; --orange:#FF8A3D; --blue:#3BA4FF;
-          --straight:#9FB0C3; --green:#3DDC97; --red:#FF5A5F; --c:#4A5A6E; }
-  * { box-sizing: border-box; }
+  /* Night Race design (see the Kartificial redesign canvas). Behaviour is unchanged. */
+  :root { --bg:#06070A; --panel:#0E1117; --panel2:#11151D; --line:#262D3B; --line2:#343C4C;
+          --text:#F4F1EA; --muted:#9AA3B2; --soft:#C9D0DB;
+          --left:#4FB3FF; --straight:#F4F1EA; --right:#FF8A2B; --green:#3DDC97; --red:#FF5A5A; --c:#F4F1EA; }
+  * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:Inter, system-ui, sans-serif; }
-  .screen { min-height:100vh; padding:28px 32px; display:flex; flex-direction:column; gap:24px;
-            background:radial-gradient(circle at 70% 0%, #14202E 0%, var(--bg) 55%); animation:fade .35s ease; }
+  .screen { min-height:100vh; padding:24px 40px 32px; display:flex; flex-direction:column; gap:22px; animation:rise .5s cubic-bezier(.2,.8,.2,1); }
   .screen[hidden] { display:none; }
-  @keyframes fade { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
-  h1, .display { font-family:'Space Grotesk', Inter, sans-serif; }
-  .eyebrow { font-size:12px; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; }
-  .card { border-radius:18px; background:var(--panel); border:1px solid var(--line); padding:20px; }
-  .pill { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:var(--btn); color:var(--soft); font-size:13px; }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  .display { font-family:Anybody, sans-serif; font-style:italic; font-stretch:150%; font-weight:900; }
+  .mono { font-family:'JetBrains Mono', monospace; }
+  .eyebrow { font:500 12px 'JetBrains Mono', monospace; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+  .card { border-radius:20px; background:var(--panel); border:1px solid var(--line); padding:22px; }
+  .pill { display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:10px; border:1px solid var(--line); color:var(--muted);
+          font:500 13px 'JetBrains Mono', monospace; background:rgba(14,17,23,.75); }
   .pill b { color:var(--text); }
   .dot { width:8px; height:8px; border-radius:50%; background:var(--muted); }
-  .dot.ok { background:var(--green); box-shadow:0 0 10px var(--green); }
-  .dot.warn { background:var(--orange); }
-  button, .button { height:46px; padding:0 18px; border-radius:12px; border:1px solid var(--btnline); background:var(--btn);
-            color:var(--text); font:500 14px Inter, sans-serif; cursor:pointer; transition:transform .12s, background .2s; }
-  button:hover { background:#1A2533; } button:active { transform:scale(.97); }
-  button.primary { background:var(--orange); border:none; color:var(--bg); font-weight:700; }
-  button.danger { background:var(--red); border:none; color:#fff; font-weight:600; }
-  button:disabled { opacity:.45; cursor:default; }
-  .video { position:relative; border-radius:18px; overflow:hidden; background:#000; border:1px solid var(--line); }
+  .dot.ok { background:var(--green); box-shadow:0 0 12px var(--green); }
+  .dot.warn { background:var(--right); }
+  .dot.live { background:var(--red); animation:blink 1.2s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
+  button { min-height:48px; padding:0 20px; border-radius:14px; border:1px solid var(--line2); background:var(--panel2); color:var(--text);
+           font:600 15px Inter, sans-serif; cursor:pointer; transition:transform .12s, background .2s, box-shadow .2s; }
+  button:hover { background:#171C26; } button:active { transform:scale(.97); }
+  button:focus-visible, select:focus-visible { outline:3px solid var(--left); outline-offset:2px; }
+  button.primary { background:var(--text); border:none; color:var(--bg); font:900 18px Anybody, sans-serif; font-style:italic; font-stretch:150%; letter-spacing:2px; }
+  button.primary:hover { box-shadow:0 14px 40px rgba(244,241,234,.22); transform:translateY(-1px); }
+  button.accent { background:var(--right); border:none; color:var(--bg); font-weight:700; }
+  button.danger { background:var(--red); border:none; color:var(--bg); font-weight:700; }
+  button:disabled { opacity:.4; cursor:default; transform:none; box-shadow:none; }
+  .video { position:relative; border-radius:22px; overflow:hidden; background:#000; border:1px solid var(--line); }
   .video img { display:block; width:100%; }
-  .tag { position:absolute; left:16px; padding:6px 12px; border-radius:8px; background:rgba(10,14,20,.78); font-size:12px; color:var(--soft); }
+  .tag { position:absolute; left:16px; padding:7px 12px; border-radius:9px; background:rgba(6,7,10,.82); font:500 12px 'JetBrains Mono', monospace; color:var(--soft); }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .brand .mark { width:40px; height:40px; border-radius:10px; background:var(--text); display:flex; align-items:center; justify-content:center; }
+  .brand .word { font:900 20px Anybody, sans-serif; font-style:italic; font-stretch:150%; letter-spacing:2px; }
+  header.bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,420px); gap:22px; align-items:start; }
+  .side { display:flex; flex-direction:column; gap:16px; }
+  @media (max-width:900px) { .grid { grid-template-columns:minmax(0,1fr); } .screen { padding:20px; } }
 
   /* ---------- home */
-  #home { align-items:center; gap:40px; }
-  .topbar { align-self:stretch; display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted); }
-  .hero { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; margin-top:24px; }
-  .logo { width:72px; height:72px; border-radius:18px; background:var(--orange); display:flex; align-items:center; justify-content:center; box-shadow:0 0 60px rgba(255,138,61,.35); }
-  .hero h1 { margin:0; font-size:64px; letter-spacing:8px; }
-  .hero p { margin:0; font-size:18px; color:var(--muted); max-width:560px; }
-  .two { width:100%; max-width:980px; display:flex; flex-wrap:wrap; gap:20px; }
-  .two > .card { flex:1 1 420px; display:flex; flex-direction:column; gap:16px; padding:24px; }
-  .step { display:flex; gap:14px; align-items:flex-start; font-size:15px; line-height:1.5; }
-  .step span:first-child { flex:none; width:28px; height:28px; border-radius:50%; background:#1C2735; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:13px; }
-  label.field { display:flex; flex-direction:column; gap:8px; font-size:13px; color:var(--soft); }
-  select { height:46px; border-radius:12px; border:1px solid var(--btnline); background:var(--btn); color:var(--text); padding:0 14px; font:500 15px Inter, sans-serif; }
-  .seg { display:flex; gap:6px; padding:4px; border-radius:12px; background:var(--btn); border:1px solid var(--btnline); }
-  .seg button { flex:1; height:40px; border:none; background:transparent; color:var(--soft); font-weight:600; border-radius:9px; }
-  .seg button.on { background:var(--orange); color:var(--bg); }
-  #startBtn { display:flex; align-items:center; gap:12px; height:60px; padding:0 40px; border-radius:16px; font:700 20px 'Space Grotesk', sans-serif; letter-spacing:2px; box-shadow:0 0 50px rgba(255,138,61,.3); }
+  #home { position:relative; overflow:hidden; padding:0; gap:0; }
+  #road { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #home .veil { position:absolute; inset:0; pointer-events:none; background:linear-gradient(rgba(6,7,10,.55), rgba(6,7,10,0) 22%, rgba(6,7,10,0) 62%, rgba(6,7,10,.88) 92%); }
+  #home > .layer { position:relative; }
+  .topbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:28px 48px; }
+  .hero { flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:20px; padding:20px 24px 0; }
+  .hero h1 { margin:0; font-size:clamp(56px, 8.6vw, 132px); line-height:.9; letter-spacing:-3px; text-transform:uppercase; text-shadow:0 8px 40px rgba(6,7,10,.6); }
+  .hero h1 .outline { color:transparent; -webkit-text-stroke:2px var(--text); }
+  .hero p { margin:0; max-width:600px; font-size:19px; line-height:1.55; color:#D5DBE4; text-shadow:0 2px 16px var(--bg); }
+  .cue-demo { display:flex; align-items:center; gap:30px; padding:14px 28px; border-radius:999px; background:rgba(6,7,10,.55); backdrop-filter:blur(10px); border:1px solid rgba(244,241,234,.1); }
+  .ear { position:relative; width:52px; height:52px; }
+  .ear b { position:absolute; inset:11px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:700 13px 'JetBrains Mono', monospace; background:#2A3140; color:var(--bg); transition:background .3s; }
+  .ear i { position:absolute; inset:0; border-radius:50%; border:3px solid currentColor; opacity:0; }
+  .ear.on i { animation:ring 1.1s ease-out infinite; } .ear.on i + i { animation-delay:.35s; }
+  @keyframes ring { 0% { transform:scale(.6); opacity:.9; } 100% { transform:scale(2.4); opacity:0; } }
+  #demoWord { min-width:330px; font-size:50px; line-height:1.05; letter-spacing:2px; }
+  .dock { position:relative; margin:36px auto 18px; width:calc(100% - 48px); max-width:1120px; padding:24px; border-radius:24px; border:1px solid #2A3140;
+          background:rgba(10,12,17,.84); backdrop-filter:blur(16px); display:flex; flex-wrap:wrap; align-items:flex-end; gap:22px; }
+  label.field, .field { display:flex; flex-direction:column; gap:10px; font-size:14px; color:var(--soft); }
+  select { height:56px; border-radius:14px; border:1px solid var(--line2); background:var(--panel2); color:var(--text); padding:0 16px; font:500 16px Inter, sans-serif; }
+  .seg { display:flex; gap:6px; padding:5px; border-radius:14px; background:var(--panel2); border:1px solid var(--line2); }
+  .seg button { flex:1; min-height:46px; border:none; background:transparent; color:var(--soft); border-radius:10px; white-space:nowrap; }
+  .seg button.on { background:var(--text); color:var(--bg); }
+  #startBtn { height:68px; padding:0 36px; display:flex; align-items:center; gap:14px; font-size:20px; }
   .error { color:var(--red); font-size:14px; min-height:20px; text-align:center; }
-
-  /* ---------- layout shared by calibration + live */
-  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,380px); gap:24px; align-items:start; }
-  .side { display:flex; flex-direction:column; gap:16px; }
-  header.bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
-  @media (max-width:900px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  .foot { text-align:center; font-size:13px; color:var(--muted); margin:0 0 22px; }
 
   /* ---------- calibration */
+  .steps { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; font:500 13px 'JetBrains Mono', monospace; letter-spacing:1px; }
+  .steps li { padding:10px 16px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  .steps li.now { background:var(--text); color:var(--bg); font-weight:700; border-color:var(--text); }
+  #calibTitle { margin:0; font-size:40px; letter-spacing:-.5px; }
   #rawWrap { cursor:crosshair; }
   #rawWrap svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-  .corner { position:absolute; width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%; background:var(--orange); border:4px solid var(--bg); pointer-events:none; animation:pop .2s ease; }
-  @keyframes pop { from { transform:scale(0); } to { transform:scale(1); } }
-  .check { display:flex; align-items:center; justify-content:space-between; font-size:15px; color:var(--muted); transition:color .2s; }
-  .check.done { color:var(--text); } .check svg { opacity:0; transition:opacity .2s; } .check.done svg { opacity:1; }
-  .check.next { color:var(--orange); }
-  #preview { width:100%; aspect-ratio:16/9; border-radius:10px; background:#05080C; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px; overflow:hidden; }
+  .corner { position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; background:var(--text); color:var(--bg); border:4px solid var(--bg);
+            display:flex; align-items:center; justify-content:center; font:700 12px 'JetBrains Mono', monospace; pointer-events:none; animation:pop .3s cubic-bezier(.2,.8,.2,1); }
+  .corner.blind { background:var(--right); }
+  @keyframes pop { 0% { transform:scale(0); } 70% { transform:scale(1.25); } 100% { transform:scale(1); } }
+  .check { display:flex; align-items:center; justify-content:space-between; padding:11px 14px; border-radius:12px; font-size:16px; color:var(--muted); }
+  .check.done { color:var(--green); background:rgba(61,220,151,.08); } .check.next { color:var(--bg); background:var(--text); font-weight:600; }
+  .check span:last-child { font:500 13px 'JetBrains Mono', monospace; }
+  #preview { width:100%; aspect-ratio:16/9; border-radius:12px; border:1px dashed var(--line2); display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; color:var(--muted); font-size:14px; overflow:hidden; }
+  #preview.has { border:2px solid var(--green); padding:0; }
   #preview img { width:100%; height:100%; object-fit:cover; }
 
   /* ---------- live */
-  .brand { display:flex; align-items:center; gap:14px; }
-  .brand .logo { width:40px; height:40px; border-radius:10px; box-shadow:none; }
-  .brand h1 { margin:0; font-size:22px; letter-spacing:3px; }
-  #dirCard { flex:1; min-height:320px; border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:24px;
-             border:1px solid var(--c); background:linear-gradient(160deg, color-mix(in srgb, var(--c) 24%, transparent), color-mix(in srgb, var(--c) 4%, transparent));
-             box-shadow:0 0 60px color-mix(in srgb, var(--c) 22%, transparent); transition:border-color .25s, background .25s, box-shadow .25s; }
-  #arrow { width:150px; height:150px; transition:transform .25s cubic-bezier(.3,1.4,.5,1); }
-  #arrow path { stroke:var(--c); transition:stroke .25s; }
-  #dirLabel { font-family:'Space Grotesk', sans-serif; font-size:46px; white-space:nowrap; text-align:center; font-weight:700; letter-spacing:2px; color:var(--c); transition:color .25s; }
-  #dirCard.flash { animation:flash .5s ease; }
-  @keyframes flash { 0% { transform:scale(1); } 30% { transform:scale(1.04); } 100% { transform:scale(1); } }
-  .prob { display:grid; grid-template-columns:96px minmax(0,1fr) 48px; align-items:center; gap:12px; font-size:14px; }
-  .prob .track { height:10px; border-radius:999px; background:#1C2735; overflow:hidden; }
-  .prob .fill { height:100%; border-radius:999px; width:0; transition:width .2s ease; }
-  .prob .pct { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
-  footer.live { display:flex; flex-wrap:wrap; align-items:flex-end; gap:24px; }
-  .hist { flex:999 1 560px; min-width:0; display:flex; flex-direction:column; gap:10px; }
-  #history { display:flex; gap:3px; height:28px; }
-  #history div { flex:1; border-radius:4px; background:#18212C; transition:background .2s; }
-  .legend { display:flex; gap:18px; font-size:12px; color:var(--muted); }
+  #liveVideo.split img { outline:none; }
+  #dirCard { position:relative; overflow:hidden; border-radius:22px; border:2px solid var(--c); background:#0B0D12; padding:26px 28px; display:flex; flex-direction:column; align-items:center; gap:16px; transition:border-color .3s; }
+  #dirCard::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 16%, transparent), transparent 60%); transition:background .4s; }
+  #dirCard > * { position:relative; }
+  .sign { width:230px; height:190px; border-radius:20px; background:#13161D; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #chev { display:flex; align-items:center; gap:2px; transition:transform .5s cubic-bezier(.3,1.4,.5,1); }
+  #chev svg path { stroke:var(--c); transition:stroke .3s; }
+  #chev svg { animation:chev .9s infinite; } #chev svg:nth-child(2) { animation-delay:.15s; } #chev svg:nth-child(3) { animation-delay:.3s; }
+  @keyframes chev { 0%,100% { opacity:.12; } 35% { opacity:1; } }
+  #dirLabel { font-size:50px; line-height:1; letter-spacing:1px; white-space:nowrap; color:var(--c); transition:color .3s; }
+  #dirCard.flash #dirLabel { animation:pulse .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes pulse { from { opacity:0; transform:translateY(12px) scale(.94); filter:blur(6px); } to { opacity:1; transform:none; filter:none; } }
+  .lean { width:100%; display:flex; flex-direction:column; gap:10px; }
+  .lean-row { display:flex; align-items:center; gap:12px; }
+  .lean-row .lr { width:34px; height:34px; flex:none; border-radius:50%; background:#2A3140; color:var(--bg); display:flex; align-items:center; justify-content:center; font:700 13px 'JetBrains Mono', monospace; transition:background .3s; }
+  .lean-track { position:relative; flex:1; height:14px; border-radius:999px; background:linear-gradient(90deg, rgba(79,179,255,.35), #1C2230 40%, #1C2230 60%, rgba(255,138,43,.35)); }
+  .lean-track::after { content:''; position:absolute; left:50%; top:-6px; bottom:-6px; width:2px; margin-left:-1px; background:#3A4252; }
+  #puck { position:absolute; top:50%; left:50%; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:var(--c); box-shadow:0 0 18px var(--c); z-index:1; transition:left .35s cubic-bezier(.2,.8,.2,1), background .3s; }
+  .prob { display:grid; grid-template-columns:84px minmax(0,1fr) 48px; align-items:center; gap:12px; font-size:15px; }
+  .prob .track { height:12px; border-radius:999px; background:#1C2230; overflow:hidden; }
+  .prob .fill { height:100%; border-radius:999px; width:0; transition:width .3s cubic-bezier(.2,.8,.2,1); }
+  .prob .pct { text-align:right; font:700 14px 'JetBrains Mono', monospace; }
+  footer.live { display:flex; flex-wrap:wrap; align-items:flex-end; gap:22px; }
+  .hist { flex:999 1 520px; min-width:0; display:flex; flex-direction:column; gap:10px; }
+  #history { display:flex; gap:3px; height:40px; }
+  #history div { flex:1; border-radius:4px; background:#151A23; transition:background .2s; }
+  .legend { display:flex; gap:20px; font-size:13px; color:var(--muted); }
   .legend span { display:flex; align-items:center; gap:6px; }
   .legend i { width:10px; height:10px; border-radius:3px; display:inline-block; }
   .controls { display:flex; flex-wrap:wrap; gap:10px; }
+  .controls .push { margin-left:auto; }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
 
-<!-- ======================= 1. ACCUEIL ======================= -->
+<!-- ======================= 1. HOME ======================= -->
 <section id="home" class="screen">
-  <div class="topbar">
-    <span>Step 1 of 3 · Setup</span>
-    <span class="pill" id="modelPill"><span class="dot warn" id="modelDot"></span><span id="modelTxt">Loading the model…</span></span>
-  </div>
-  <div class="hero">
-    <div class="logo"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0A0E14" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
-    <h1>KARTIFICIAL</h1>
-    <p>The copilot that calls out Mario Kart turns to visually impaired players, live.</p>
-  </div>
-  <div class="two">
-    <div class="card">
-      <span class="eyebrow">Before you start</span>
-      <div class="step"><span>1</span><span>Mount the phone on a stand, facing the game screen.</span></div>
-      <div class="step"><span>2</span><span>Pick the camera and the cues on the right.</span></div>
-      <div class="step"><span>3</span><span>Click Start, then the 4 corners of the screen.</span></div>
+  <canvas id="road" aria-hidden="true"></canvas>
+  <div class="veil"></div>
+  <div class="layer topbar">
+    <div class="brand">
+      <div class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#06070A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
+      <span class="word">KARTIFICIAL</span>
     </div>
-    <div class="card">
-      <span class="eyebrow">Settings</span>
-      <label class="field">Camera <select id="camera"></select></label>
-      <div class="field"><span>Cues</span>
-        <div class="seg" id="soundSeg">
-          <button data-mode="voice" class="on">Voice</button><button data-mode="beeps">Stereo beeps</button><button data-mode="mute">Mute</button>
-        </div>
+    <div style="display:flex; flex-wrap:wrap; gap:10px">
+      <span class="pill" id="modelPill"><span class="dot warn" id="modelDot"></span><span id="modelTxt">Loading the model…</span></span>
+      <span class="pill">Step 1 of 3 · Setup</span>
+    </div>
+  </div>
+  <div class="layer hero">
+    <span class="eyebrow" style="color:var(--soft); letter-spacing:4px">Audio copilot for blind &amp; low-vision racers</span>
+    <h1 class="display">Hear the <span class="outline">track</span><span style="color:var(--right)">.</span></h1>
+    <p>A camera watches the game, a vision model reads the road, and a voice in your ear says when to turn. Live, about eight times a second.</p>
+    <div class="cue-demo" role="img" aria-label="Example of a spoken cue">
+      <span class="ear" id="earL" style="color:var(--left)"><i></i><i></i><b>L</b></span>
+      <div style="display:flex; flex-direction:column; gap:2px">
+        <span class="eyebrow" style="font-size:11px; letter-spacing:3px">Copilot says</span>
+        <span class="display" id="demoWord">STRAIGHT</span>
+      </div>
+      <span class="ear" id="earR" style="color:var(--right)"><i></i><i></i><b>R</b></span>
+    </div>
+  </div>
+  <div class="layer dock">
+    <label class="field" style="flex:1 1 240px">Camera <select id="camera"></select></label>
+    <div class="field" style="flex:2 1 380px"><span id="cuesLbl">Cues in your ears</span>
+      <div class="seg" id="soundSeg" role="radiogroup" aria-labelledby="cuesLbl">
+        <button data-mode="voice" class="on">Voice</button><button data-mode="beeps">Stereo beeps</button><button data-mode="mute">Mute</button>
       </div>
     </div>
+    <button class="primary" id="startBtn" disabled>START
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#06070A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+    </button>
   </div>
-  <button class="primary" id="startBtn" disabled>START
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0E14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
-  </button>
-  <div class="error" id="homeError"></div>
+  <div class="layer error" id="homeError"></div>
+  <p class="layer foot">Fully keyboard-operable · Tab to move, Enter to start</p>
 </section>
 
 <!-- ======================= 2. CALIBRATION ======================= -->
 <section id="calib" class="screen" hidden>
   <header class="bar">
-    <div>
-      <span style="font-size:13px; color:var(--muted)">Step 2 of 3 · Calibration</span>
-      <h1 style="margin:4px 0 0; font-size:30px">Click the 4 corners of the game screen</h1>
+    <div class="brand">
+      <div class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#06070A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
+      <span class="word">KARTIFICIAL</span>
     </div>
-    <span class="pill" id="calibCam">Camera</span>
+    <ol class="steps" aria-label="Progress">
+      <li>01 SETUP ✓</li><li class="now" aria-current="step" id="stepTag">02 CALIBRATE</li><li>03 RACE</li>
+    </ol>
   </header>
+  <div style="display:flex; flex-direction:column; gap:8px">
+    <h1 class="display" id="calibTitle">Frame the game screen.</h1>
+    <p style="margin:0; font-size:17px; color:var(--muted)" id="calibSub">Click its 4 corners. We straighten the image so the model sees the game exactly as it was trained.</p>
+  </div>
   <div class="grid">
-    <div class="video" id="rawWrap">
-      <img id="raw" alt="Raw camera image">
-      <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><polygon id="poly" fill="rgba(255,138,61,.10)" stroke="#FF8A3D" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
-      <span class="tag" style="bottom:16px">Raw camera image · click in order</span>
+    <div style="display:flex; flex-direction:column; gap:12px; min-width:0">
+      <div class="video" id="rawWrap">
+        <img id="raw" alt="Raw camera image">
+        <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+          <polygon id="poly" fill="rgba(244,241,234,.10)" stroke="#F4F1EA" stroke-width="3" stroke-dasharray="10 6" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <span class="tag" style="bottom:16px" id="calibCam">Camera</span>
+      </div>
+      <span style="font-size:14px; color:var(--muted)">Tip: a slight angle is fine, the straightening handles it.</span>
     </div>
     <div class="side">
       <div class="card" style="display:flex; flex-direction:column; gap:12px">
-        <span class="eyebrow" id="cornerCount">Corners · 0 / 4</span>
-        <div id="checks"></div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline">
+          <span class="eyebrow">Corners</span>
+          <span class="display" style="font-size:28px" id="cornerCount">0<span style="color:#6E7787"> / 4</span></span>
+        </div>
+        <div id="checks" style="display:flex; flex-direction:column; gap:6px"></div>
       </div>
       <div class="card" style="display:flex; flex-direction:column; gap:12px">
         <span class="eyebrow">Straightened preview</span>
-        <div id="preview">Place the 4 corners to see the preview</div>
-        <span style="font-size:13px; line-height:1.5; color:var(--muted)">The game should look straight and fill the frame. Otherwise, start again.</span>
+        <div id="preview">Place the 4 corners to see the straightened game</div>
       </div>
       <div style="display:flex; gap:10px">
-        <button id="resetBtn" style="flex:1; height:50px">Start again</button>
-        <button id="goBtn" class="primary" style="flex:1; height:50px" disabled>Confirm and go</button>
+        <button id="resetBtn" style="flex:1">Start again</button>
+        <button id="flipBtn" style="flex:1" title="Use it if the game text (timer) looks reversed">Mirror ⇆</button>
       </div>
-      <button id="flipBtn" style="height:44px">Mirror image ⇆</button>
-      <span style="font-size:12px; line-height:1.5; color:var(--muted)">Use it if the game text (timer) looks reversed: a mirrored image swaps left and right.</span>
-      <button id="backBtn" style="height:40px; background:transparent; border:none; color:var(--muted)">← Back to home</button>
+      <button id="goBtn" class="primary" style="height:64px" disabled>LIGHTS OUT — GO</button>
+      <button id="backBtn" style="background:transparent; border:none; color:var(--muted)">← Back to setup</button>
     </div>
   </div>
 </section>
 
-<!-- ======================= 3. EN DIRECT ======================= -->
+<!-- ======================= 3. LIVE ======================= -->
 <section id="live" class="screen" hidden>
   <header class="bar">
     <div class="brand">
-      <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0E14" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
-      <div><h1>KARTIFICIAL</h1><span style="font-size:13px; color:var(--muted)">Mario Kart copilot for visually impaired players</span></div>
+      <div class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#06070A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
+      <span class="word">KARTIFICIAL</span>
+      <span class="pill" style="background:rgba(255,77,77,.14); border-color:transparent; color:#FF7A7A; font-weight:700; letter-spacing:2px"><span class="dot live"></span>LIVE</span>
     </div>
     <div style="display:flex; flex-wrap:wrap; gap:10px">
-      <span class="pill" style="background:rgba(61,220,151,.12); color:var(--green); font-weight:600"><span class="dot ok"></span>LIVE</span>
-      <span class="pill">Latency <b id="latency">–</b></span>
-      <span class="pill"><span id="hz">8</span>&nbsp;predictions / s</span>
-      <span class="pill">Item <b id="itemPill">–</b></span>
-      <span class="pill">Rank <b id="rankPill">–</b></span>
+      <span class="pill">LATENCY <b id="latency">–</b></span>
+      <span class="pill">RATE <b><span id="hz">8</span> /s</b></span>
+      <span class="pill">ITEM <b id="itemPill">–</b></span>
+      <span class="pill">RANK <b id="rankPill">–</b></span>
     </div>
   </header>
   <div class="grid">
-    <div class="video">
-      <img id="flat" alt="Straightened game image">
+    <div class="video" id="liveVideo">
+      <img id="flat" alt="Game image">
       <span class="tag" style="top:16px" id="liveTag">Screen calibrated</span>
     </div>
     <div class="side">
-      <div id="dirCard">
-        <svg id="arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Direction"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
-        <div id="dirLabel">…</div>
-        <div id="dirSub" style="font-size:14px; color:var(--soft)">Waiting for the model</div>
+      <div id="dirCard" aria-live="polite">
+        <div class="sign" aria-hidden="true">
+          <div id="chev">
+            <svg width="56" height="84" viewBox="0 0 32 48"><path d="M8 6l16 18-16 18" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg width="56" height="84" viewBox="0 0 32 48"><path d="M8 6l16 18-16 18" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg width="56" height="84" viewBox="0 0 32 48"><path d="M8 6l16 18-16 18" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="display" id="dirLabel">…</div>
+        <div class="lean" aria-hidden="true">
+          <div style="display:flex; justify-content:space-between" class="eyebrow"><span>Model leans</span><span>Confidence <b style="color:var(--text)" id="conf">–</b></span></div>
+          <div class="lean-row"><span class="lr" id="lrL">L</span><div class="lean-track"><span id="puck"></span></div><span class="lr" id="lrR">R</span></div>
+        </div>
+        <div id="dirSub" style="font-size:15px; color:var(--soft)">Waiting for the model</div>
       </div>
-      <div class="card" style="display:flex; flex-direction:column; gap:14px">
+      <div class="card" style="display:flex; flex-direction:column; gap:10px">
         <span class="eyebrow">Probabilities</span>
         <div id="probs"></div>
       </div>
@@ -203,26 +266,26 @@
   </div>
   <footer class="live">
     <div class="hist">
-      <div class="eyebrow" style="display:flex; justify-content:space-between"><span>History · last 8 seconds</span><span>now</span></div>
+      <div class="eyebrow" style="display:flex; justify-content:space-between"><span>Decisions · last 8 seconds</span><span>now →</span></div>
       <div id="history"></div>
-      <div class="legend"><span><i style="background:var(--blue)"></i>Left</span><span><i style="background:var(--straight)"></i>Straight</span><span><i style="background:var(--orange)"></i>Right</span></div>
-    </div>
-    <div class="controls">
-      <button id="recalBtn">Recalibrate</button>
-      <button id="soundBtn">Cues: voice</button>
-      <button id="stopBtn" class="danger">Stop</button>
+      <div class="legend"><span><i style="background:var(--left)"></i>Left</span><span><i style="background:var(--straight)"></i>Straight</span><span><i style="background:var(--right)"></i>Right</span></div>
     </div>
   </footer>
+  <nav class="controls" aria-label="Race controls">
+    <button id="recalBtn">Recalibrate <span class="mono" style="color:var(--muted); margin-left:6px">C</span></button>
+    <button id="soundBtn">Cues: voice</button>
+    <button id="stopBtn" class="danger push">Stop race</button>
+  </nav>
 </section>
 
 <script>
 const $ = (s) => document.querySelector(s);
 const NAMES = ['LEFT', 'STRAIGHT', 'RIGHT'];
 const SHORT = ['Left', 'Straight', 'Right'];
-const COLORS = ['#3BA4FF', '#9FB0C3', '#FF8A3D'];
+const COLORS = ['#4FB3FF', '#F4F1EA', '#FF8A2B'];
 const ROT = ['rotate(180deg)', 'rotate(-90deg)', 'rotate(0deg)'];
 const CORNERS = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
-const EVENTS = { left: 'Left', right: 'Right', straight: 'Straight', left_again: 'Left again', right_again: 'Right again' };
+const EVENTS = { left: 'Left', right: 'Right', straight: 'Straight', left_again: 'Hold left', right_again: 'Hold right' };
 const SOUNDS = ['voice', 'beeps', 'mute'];
 let sound = 'voice', corners = [], skipCalib = false, liveTimer = null, lastLabel = null;
 
@@ -237,8 +300,78 @@ function show(id) {
   // streams only run on the visible screen
   $('#raw').src = id === 'calib' ? '/stream/raw.mjpg?' + Date.now() : '';
   $('#flat').src = id === 'live' ? '/stream/flat.mjpg?' + Date.now() : '';
-  if (id !== 'calib') $('#preview').innerHTML = 'Place the 4 corners to see the preview';
+  if (id !== 'calib') setPreview(false);
+  road.run(id === 'home');
 }
+
+/* ---------- home: 3D night road (decor only) */
+const road = (() => {
+  const cv = $('#road'), ctx = cv.getContext('2d');
+  const SL = 200, RW = 2000, CAMH = 1000, DRAW = 240, DEPTH = 0.84, SPEED = 7600;
+  const segs = [], lastY = () => (segs.length ? segs[segs.length - 1].p2.y : 0);
+  const add = (curve, y) => { const n = segs.length; segs.push({ i: n, curve, p1: { y: lastY(), z: n * SL }, p2: { y, z: (n + 1) * SL } }); };
+  const ei = (a, b, p) => a + (b - a) * p * p, eio = (a, b, p) => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5);
+  const piece = (en, ho, le, cu, hi) => { const y0 = lastY(), y1 = y0 + hi * SL, t = en + ho + le;
+    for (let k = 0; k < en; k++) add(ei(0, cu, k / en), eio(y0, y1, k / t));
+    for (let k = 0; k < ho; k++) add(cu, eio(y0, y1, (en + k) / t));
+    for (let k = 0; k < le; k++) add(eio(cu, 0, k / le), eio(y0, y1, (en + ho + k) / t)); };
+  [[30,30,30,0,0],[30,60,30,4,18],[25,40,25,0,-18],[30,70,30,-5,0],[20,30,20,0,26],[30,50,30,5,-26],[25,60,25,-3,0],[25,25,25,0,0]].forEach((a) => piece(...a));
+  const LEN = segs.length * SL, FOG = [10, 13, 20];
+  const stars = Array.from({ length: 140 }, () => [Math.random(), Math.random() * 0.5, Math.random() * 1.4 + 0.3]);
+  const city = Array.from({ length: 70 }, (_, k) => [k / 70, 0.02 + Math.random() * 0.07, 0.008 + Math.random() * 0.01, Math.random()]);
+  const mix = (a, f) => `rgb(${Math.round(a[0] + (FOG[0] - a[0]) * f)},${Math.round(a[1] + (FOG[1] - a[1]) * f)},${Math.round(a[2] + (FOG[2] - a[2]) * f)})`;
+  const poly = (x1, y1, x2, y2, x3, y3, x4, y4, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.lineTo(x4, y4); ctx.closePath(); ctx.fill(); };
+  let pos = 0, sky = 0, last = performance.now(), raf = 0, W = 1, H = 1, on = false, cue = 1;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const size = () => { const r = Math.min(window.devicePixelRatio || 1, 1.5); W = cv.width = Math.max(1, Math.round(cv.clientWidth * r)); H = cv.height = Math.max(1, Math.round(cv.clientHeight * r)); };
+  window.addEventListener('resize', size);
+  const setCue = (d) => {
+    if (d === cue) return; cue = d;
+    const w = $('#demoWord'); w.textContent = NAMES[d]; w.style.color = COLORS[d];
+    w.style.animation = 'none'; void w.offsetWidth; w.style.animation = 'pulse .45s cubic-bezier(.2,.8,.2,1)';
+    $('#earL').classList.toggle('on', d === 0); $('#earR').classList.toggle('on', d === 2);
+    $('#earL b').style.background = d === 0 ? COLORS[0] : '#2A3140'; $('#earR b').style.background = d === 2 ? COLORS[2] : '#2A3140';
+  };
+  const frame = (now) => {
+    if (!on) return;
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+    pos = (((pos + SPEED * dt) % LEN) + LEN) % LEN;
+    const base = segs[Math.floor(pos / SL) % segs.length], pct = (pos % SL) / SL, cy = H * 0.6;
+    sky += base.curve * dt * 0.012;
+    const g = ctx.createLinearGradient(0, 0, 0, cy); g.addColorStop(0, '#05060A'); g.addColorStop(0.75, '#0B1020'); g.addColorStop(1, '#1A1730');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, cy + 2);
+    ctx.fillStyle = '#F4F1EA';
+    stars.forEach(([x, y, s]) => { ctx.globalAlpha = 0.25 + 0.5 * s / 1.7; ctx.fillRect(((x - sky * 0.3) % 1 + 1) % 1 * W, y * cy, s, s); });
+    ctx.globalAlpha = 1;
+    const glow = ctx.createLinearGradient(0, cy - H * 0.12, 0, cy); glow.addColorStop(0, 'rgba(255,138,43,0)'); glow.addColorStop(1, 'rgba(255,138,43,.22)');
+    ctx.fillStyle = glow; ctx.fillRect(0, cy - H * 0.12, W, H * 0.12);
+    city.forEach(([x, h, w, l]) => { const sx = ((x - sky) % 1 + 1) % 1 * W * 1.2 - W * 0.1, bw = w * W, bh = h * H;
+      ctx.fillStyle = '#0B0E16'; ctx.fillRect(sx, cy - bh, bw, bh + 2);
+      if (l > 0.55) { ctx.fillStyle = l > 0.8 ? 'rgba(79,179,255,.7)' : 'rgba(255,138,43,.7)'; ctx.fillRect(sx + bw * 0.3, cy - bh * 0.7, Math.max(1, bw * 0.15), Math.max(1, bh * 0.08)); } });
+    ctx.fillStyle = '#0A0D14'; ctx.fillRect(0, cy, W, H - cy);
+    const camY = CAMH + base.p1.y + (base.p2.y - base.p1.y) * pct;
+    let maxy = H, x = 0, dx = -base.curve * pct;
+    const pr = (p, cx, cz, o) => { const z = p.z - cz; if (z <= DEPTH) { o.ok = false; return; } const s = DEPTH / z; o.ok = true; o.x = W / 2 + s * cx * W / 2; o.y = cy - s * (p.y - camY) * H / 2; o.w = s * RW * W / 2; };
+    const a = {}, b = {};
+    for (let n = 0; n < DRAW; n++) {
+      const sg = segs[(base.i + n) % segs.length], cz = pos - (sg.i < base.i ? LEN : 0);
+      pr(sg.p1, x, cz, a); pr(sg.p2, x + dx, cz, b); x += dx; dx += sg.curve;
+      if (!a.ok || !b.ok || b.y >= a.y || b.y >= maxy) continue;
+      const f = Math.min(1, Math.pow(n / DRAW, 1.5) * 1.15), alt = Math.floor(sg.i / 3) % 2;
+      ctx.fillStyle = mix(alt ? [9, 12, 17] : [12, 15, 21], f); ctx.fillRect(0, b.y, W, a.y - b.y + 1);
+      const r1 = a.w / 7, r2 = b.w / 7;
+      poly(a.x - a.w - r1, a.y, a.x - a.w, a.y, b.x - b.w, b.y, b.x - b.w - r2, b.y, mix(alt ? [79, 179, 255] : [22, 40, 60], f));
+      poly(a.x + a.w + r1, a.y, a.x + a.w, a.y, b.x + b.w, b.y, b.x + b.w + r2, b.y, mix(alt ? [255, 138, 43] : [60, 34, 18], f));
+      poly(a.x - a.w, a.y, a.x + a.w, a.y, b.x + b.w, b.y, b.x - b.w, b.y, mix(alt ? [24, 27, 34] : [27, 30, 38], f));
+      if (alt) { const l1 = a.w / 36, l2 = b.w / 36; poly(a.x - l1, a.y, a.x + l1, a.y, b.x + l2, b.y, b.x - l2, b.y, mix([244, 241, 234], f)); }
+      maxy = b.y;
+    }
+    const ahead = segs[(base.i + 45) % segs.length].curve;
+    setCue(ahead > 1.2 ? 2 : ahead < -1.2 ? 0 : 1);
+    if (!reduce) raf = requestAnimationFrame(frame);
+  };
+  return { run(v) { if (v === on) return; on = v; cancelAnimationFrame(raf); if (on) { size(); last = performance.now(); raf = requestAnimationFrame(frame); } } };
+})();
 
 /* ---------- 1. home */
 let camerasLoaded = false;
@@ -268,25 +401,30 @@ $('#startBtn').onclick = async () => {
   try {
     const r = await api('/api/start', { camera: $('#camera').value, sound });
     skipCalib = r.skip_calibration;
-    $('#calibCam').textContent = $('#camera').selectedOptions[0].textContent;
+    $('#calibCam').textContent = 'CAMERA · ' + $('#camera').selectedOptions[0].textContent;
     if (skipCalib) { await api('/api/go', {}); goLive(); } else goCalib();
   } catch (e) { $('#homeError').textContent = e.message; }
 };
 
 /* ---------- 2. calibration */
+function setPreview(on) {
+  const p = $('#preview');
+  p.classList.toggle('has', on);
+  p.innerHTML = on ? `<img alt="Straightened preview" src="/stream/flat.mjpg?${Date.now()}">`
+                   : 'Place the 4 corners to see the straightened game';
+}
 function drawCorners() {
   const wrap = $('#rawWrap');
   wrap.querySelectorAll('.corner').forEach((c) => c.remove());
-  corners.forEach(([x, y]) => {
+  corners.forEach(([x, y], i) => {
     const d = document.createElement('div');
-    d.className = 'corner'; d.style.left = x * 100 + '%'; d.style.top = y * 100 + '%';
+    d.className = 'corner'; d.textContent = i + 1; d.style.left = x * 100 + '%'; d.style.top = y * 100 + '%';
     wrap.appendChild(d);
   });
   $('#poly').setAttribute('points', corners.length > 1 ? corners.map((p) => p.join(',')).join(' ') : '');
-  $('#cornerCount').textContent = `Corners · ${corners.length} / 4`;
-  $('#checks').innerHTML = CORNERS.map((n, i) => `<div class="check ${i < corners.length ? 'done' : i === corners.length ? 'next' : ''}" style="padding:4px 0">
-      <span>${i === corners.length ? '→ ' : ''}${n}</span>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3DDC97" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>`).join('');
+  $('#cornerCount').firstChild.textContent = corners.length;
+  $('#checks').innerHTML = CORNERS.map((n, i) => `<div class="check ${i < corners.length ? 'done' : i === corners.length ? 'next' : ''}">
+      <span>${n}</span><span>${i < corners.length ? 'SET ✓' : i === corners.length ? 'NEXT →' : '—'}</span></div>`).join('');
   $('#goBtn').disabled = corners.length < 4;
 }
 function goCalib() { corners = []; drawCorners(); show('calib'); }
@@ -296,25 +434,23 @@ $('#rawWrap').addEventListener('click', async (e) => {
   corners.push([(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]);
   drawCorners();
   if (corners.length === 4) {
-    try {
-      await api('/api/calibrate', { corners });
-      $('#preview').innerHTML = `<img alt="Straightened preview" src="/stream/flat.mjpg?${Date.now()}">`;
-    } catch (err) { $('#preview').textContent = err.message; }
+    try { await api('/api/calibrate', { corners }); setPreview(true); }
+    catch (err) { $('#preview').textContent = err.message; }
   }
 });
-$('#resetBtn').onclick = () => { corners = []; drawCorners(); $('#preview').innerHTML = 'Place the 4 corners to see the preview'; };
+$('#resetBtn').onclick = () => { corners = []; drawCorners(); setPreview(false); };
 $('#goBtn').onclick = async () => { try { await api('/api/go', {}); goLive(); } catch (e) { $('#preview').textContent = e.message; } };
-$('#flipBtn').onclick = async () => { await api('/api/flip', {}); corners = []; drawCorners(); $('#preview').innerHTML = 'Place the 4 corners to see the preview'; };
+$('#flipBtn').onclick = async () => { await api('/api/flip', {}); corners = []; drawCorners(); setPreview(false); };
 $('#backBtn').onclick = async () => { await api('/api/stop', {}); show('home'); };
 
 /* ---------- 3. live */
-$('#probs').innerHTML = SHORT.map((n, i) => `<div class="prob" style="margin:7px 0"><span style="color:#D5DEE8">${n}</span>
+$('#probs').innerHTML = SHORT.map((n, i) => `<div class="prob" style="margin:5px 0"><span>${n}</span>
   <div class="track"><div class="fill" id="bar${i}" style="background:${COLORS[i]}"></div></div><span class="pct" id="pct${i}">–</span></div>`).join('');
 $('#history').innerHTML = '<div></div>'.repeat(64);
 
 function goLive() {
   lastLabel = null;
-  $('#liveTag').textContent = skipCalib ? 'Recorded video (plan B)' : 'Screen calibrated';
+  $('#liveTag').textContent = skipCalib ? 'RECORDED VIDEO (PLAN B)' : 'SCREEN CALIBRATED';
   $('#soundBtn').textContent = 'Cues: ' + sound;
   show('live');
   clearTimeout(liveTimer); pollLive();
@@ -328,13 +464,16 @@ async function pollLive() {
     if (s.probs) {
       const l = s.state;   // smoothed decision (what is announced); the bars show the raw probabilities
       document.documentElement.style.setProperty('--c', COLORS[l]);
-      $('#arrow').style.transform = ROT[l];
-      $('#arrow').setAttribute('aria-label', SHORT[l]);
+      $('#chev').style.transform = ROT[l];
       $('#dirLabel').textContent = NAMES[l];
-      $('#dirSub').textContent = s.event ? `Last cue: “${EVENTS[s.event]}”` : 'No cue yet';
+      $('#dirSub').innerHTML = s.event ? `Last spoken: <b style="color:var(--text)">“${EVENTS[s.event] || s.event}”</b>` : 'No cue yet';
       if (l !== lastLabel && lastLabel !== null) { const c = $('#dirCard'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
       lastLabel = l;
       s.probs.forEach((p, i) => { $('#bar' + i).style.width = (p * 100).toFixed(1) + '%'; $('#pct' + i).textContent = Math.round(p * 100) + '%'; });
+      $('#conf').textContent = Math.round(s.probs[l] * 100) + '%';
+      $('#puck').style.left = (50 + 46 * (s.probs[2] - s.probs[0])).toFixed(1) + '%';
+      $('#lrL').style.background = l === 0 ? COLORS[0] : '#2A3140';
+      $('#lrR').style.background = l === 2 ? COLORS[2] : '#2A3140';
       $('#latency').textContent = s.latency + ' ms';
       if (s.item) {
         $('#itemPill').textContent = `${s.item} (${s.item_score ?? '–'})`;
@@ -349,7 +488,7 @@ async function pollLive() {
       const cells = $('#history').children, h = s.history.slice(-64), off = 64 - h.length;
       for (let i = 0; i < 64; i++) {
         const v = h[i - off];
-        cells[i].style.background = v === undefined ? '#18212C' : COLORS[v];
+        cells[i].style.background = v === undefined ? '#151A23' : COLORS[v];
         cells[i].style.opacity = v === undefined ? 1 : (0.35 + 0.65 * i / 63).toFixed(2);
       }
     }
