@@ -1,6 +1,6 @@
 """Extract ranking HUD crops from a race video to build templates.
 
-  python demo_try/collect_ranks.py --video ~/Desktop/race.mov --crop 0,182,3420,2106
+  python demo_try/collect_ranks.py --video race.mov --crop 0,182,3420,2106
 
 Then sort JPEGs in demo_try/rank_crops/ into demo_try/rank_templates/<1-12>/
 """

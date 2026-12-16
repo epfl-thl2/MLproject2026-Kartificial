@@ -1,0 +1,11 @@
+# Fichiers lourds : jamais dans git (ils sont sur le Drive)
+*.mp4
+*.webm
+*.zip
+*.jpg
+videos/
+frames/
+prepared/
+package/
+__pycache__/
+.DS_Store

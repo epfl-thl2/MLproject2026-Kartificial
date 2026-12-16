@@ -41,7 +41,7 @@ def load_data(csv_path):
     return [row for row in rows if row["label"] != "NA"]
 
 
-def run_baseline(csv_path):
+def run_baseline(csv_path, split_key="video_id"):
     """Calcule et affiche les résultats de B0 sur le split de validation."""
     rows = load_data(csv_path)
 
@@ -51,18 +51,10 @@ def run_baseline(csv_path):
     if not train or not val:
         raise ValueError("Il faut des données train et val.")
 
-    # Garde-fou anti-fuite : une vidéo ne doit jamais être à la fois dans le
-    # train et dans la validation (sinon des scènes quasi identiques fuient).
-    if all("video_id" in r for r in rows):
-        train_ids = {r["video_id"] for r in train}
-        val_ids = {r["video_id"] for r in val}
-
-        if train_ids & val_ids:
-            raise ValueError(
-                "Une même vidéo apparaît dans train et val !"
-            )
-    else:
-        raise ValueError("La colonne video_id est obligatoire.")
+    if any(not row.get(split_key, "").strip() for row in train + val):
+        raise ValueError(f"Missing {split_key} in train or validation")
+    if {row[split_key].strip() for row in train} & {row[split_key].strip() for row in val}:
+        raise ValueError(f"Overlapping {split_key} between train and validation")
 
     # La classe majoritaire est calculée sur le TRAIN uniquement
     counts = Counter(r["label"] for r in train)
@@ -94,6 +86,7 @@ def run_baseline(csv_path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--csv", required=True)
+    parser.add_argument("--split-by-track", action="store_true")
     args = parser.parse_args()
 
-    run_baseline(args.csv)
+    run_baseline(args.csv, split_key="piste" if args.split_by_track else "video_id")

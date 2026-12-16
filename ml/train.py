@@ -215,7 +215,7 @@ def set_frozen_batchnorm_eval(model):
                 module.eval()
 
 
-def run_epoch(model, loader, criterion, device, optimizer=None):
+def run_epoch(model, loader, criterion, device, optimizer=None, *, use_soft3=False):
     """Une passe complète sur `loader` ; renvoie loss, accuracy, macro-F1.
 
     Avec un `optimizer`, c'est une époque d'entraînement (gradients activés,
@@ -225,6 +225,8 @@ def run_epoch(model, loader, criterion, device, optimizer=None):
     """
     training = optimizer is not None
     model.train(training)
+    if use_soft3:
+        from ml.d3.train import soft3
 
     if training:
         # Empêcher la mise à jour des statistiques BatchNorm
@@ -236,7 +238,7 @@ def run_epoch(model, loader, criterion, device, optimizer=None):
     y_pred = []
 
     with torch.set_grad_enabled(training):
-        for images, labels in loader:
+        for images, labels, *metadata in loader:
             images = images.to(device, non_blocking=True)
             labels = labels.to(device, non_blocking=True)
 
@@ -245,7 +247,8 @@ def run_epoch(model, loader, criterion, device, optimizer=None):
 
             # Logits bruts : CrossEntropyLoss applique elle-même le softmax
             logits = model(images)
-            loss = criterion(logits, labels)
+            targets = soft3(labels, metadata[0].to(device)) if use_soft3 else labels
+            loss = criterion(logits, targets)
 
             if training:
                 loss.backward()   # gradients
@@ -308,7 +311,11 @@ def validate_args(args):
 def main(args):
     """Exécute un entraînement complet selon les arguments de la CLI."""
     validate_args(args)
-    torch.manual_seed(42)  # graine fixe (pas de déterminisme bit à bit garanti)
+    seed = getattr(args, "seed", 42)
+    split_key = "piste" if getattr(args, "split_by_track", False) else "video_id"
+    mask_kart = getattr(args, "mask_kart", False)
+    use_soft3 = getattr(args, "soft3", False)
+    torch.manual_seed(seed)
 
     device = torch.device(
         "cuda" if torch.cuda.is_available() else "cpu"
@@ -359,6 +366,8 @@ def main(args):
     root_dir=args.root,
     split="train",
     transform=train_transform,
+    mask_kart=mask_kart,
+    include_angle=use_soft3,
     )
 
     val_dataset = MarioKartDataset(
@@ -366,6 +375,7 @@ def main(args):
         root_dir=args.root,
         split="val",
         transform=val_transform,
+    mask_kart=mask_kart,
     )
 
     # Horizon de la cible, déduit du CSV (0 = direction immédiate)
@@ -386,17 +396,12 @@ def main(args):
     horizon_info = horizon_metadata(horizon_frames, args.fps)
     print("Tâche :", horizon_info)
 
-    # Empêcher la présence d'une vidéo dans les deux splits
-    train_ids = {
-        r["video_id"] for r in train_dataset.rows
-    }
-    val_ids = {
-        r["video_id"] for r in val_dataset.rows
-    }
+    train_ids = {row[split_key].strip() for row in train_dataset.rows}
+    val_ids = {row[split_key].strip() for row in val_dataset.rows}
     if train_ids & val_ids:
-        raise ValueError(
-            "Fuite de données : vidéo présente dans train et val."
-        )
+        raise ValueError(f"Overlapping {split_key} between train and validation")
+    if "" in train_ids | val_ids:
+        raise ValueError(f"Empty {split_key} in the training or validation manifest")
 
 
     # shuffle uniquement pour le train ; workers persistants pour éviter de
@@ -493,7 +498,10 @@ def main(args):
         "learning_rate": args.lr,
         "patience": args.patience,
         "min_delta": args.min_delta,
-        "seed": 42,
+        "seed": seed,
+        "split_key": split_key,
+        "mask_kart": mask_kart,
+        "soft_label_band_deg": 3.0 if use_soft3 else None,
         "optimizer": "AdamW",
         "loss": "CrossEntropyLoss",
         "selection_metric": "val_macro_f1",
@@ -567,7 +575,7 @@ def main(args):
 
         # Époque d'entraînement puis évaluation sur la validation
         train_metrics = run_epoch(
-            model, train_loader, criterion, device, optimizer
+            model, train_loader, criterion, device, optimizer, use_soft3=use_soft3
         )
 
         val_metrics = run_epoch(
@@ -615,6 +623,7 @@ def main(args):
                 "input_size": list(args.input_size),
                 "mean": MEAN,
                 "std": STD,
+                "mask_kart": mask_kart,
                 "trainable_layers": args.trainable_layers,
                 **horizon_info,
             }, output_dir / "best_model.pt")
@@ -644,6 +653,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--csv", required=True)
     parser.add_argument("--root", required=True)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--split-by-track", action="store_true",
+                        help="Use piste as the disjoint split key for the v3 dataset")
+    parser.add_argument("--mask-kart", action="store_true",
+                        help="Apply the historical v3 source-specific kart mask")
+    parser.add_argument("--soft3", action="store_true",
+                        help="Use the historical Soft3 band for training")
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--lr", type=float, default=1e-4)

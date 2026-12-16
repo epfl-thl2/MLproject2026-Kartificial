@@ -1,82 +1,23 @@
-# demo_try — copilote pour joueur aveugle + Smart Steering
+# Integrated Kartificial demo
 
-Version de test **séparée** de `demo-live`. Même caméra / 4 coins / D3 ; **contrat audio différent**.
+Follow the [installation and live demo guide](../README.md#live-demo-and-replay). Launch from the repository root.
 
-## Contrat joueur (à dire avant chaque test)
-
-> Smart Steering est **ON**. Ne braque **pas** à fond : un maintien léger suffit.
-
-| Tu entends | Tu fais |
-|---|---|
-| **« Left »** ou **« Right »** (une fois) | Commence à tourner **doucement** de ce côté |
-| **Petits tics** toutes les 0,5 s dans cette oreille | **Garde** ce maintien léger, tu es encore dans le virage |
-| **Un clic doux au centre** (pas le mot Straight) | **Relâche** / recentre ; Smart Steering finit le travail |
-| Silence ensuite | Ligne droite, ne touche à rien |
-
-## Pourquoi comme ça
-
-- Le **mot** arrive un peu **avant** / en entrée de virage → le temps de braquer progressivement.
-- Les **tics** remplacent le spam « Left… Left… » et le silence ambigu pendant le virage.
-- **Pas de « Straight » parlé** après un mur ou une sortie de courbe (frustrant et inutile).
-- Le **clic de relâche** répond à « comment gérer le retour en ligne droite » sans une nouvelle consigne verbale.
-- Avec **Smart Steering**, le joueur n’a pas besoin d’être précis : direction générale + lâcher à temps.
-
-## Réglages techniques
-
-- Seuil d’entrée virage : **47 %** (un peu plus tôt que demo-live à 55 %)
-- Tics : toutes les **0,5 s**, oreille gauche/droite
-- Premier tic : **0,45 s** après le mot (pour ne pas couper « Left »)
-- Fin de virage : fichier `release.wav` (clic centré court)
-
-## Lancer
-
-```bash
-cd ~/Desktop/MLproject2026-Kartificial
-source .venv/bin/activate
-python demo_try/web_demo.py
+```sh
+python demo_try/web_demo.py --device cpu --log-dir=
+python demo_try/web_demo.py --input race.mp4 --model full --device cpu --log-dir=
 ```
 
-Caméra → 4 coins → Start. Mode **voice** (mot + tics) ou **beeps** (bip d’entrée + tics).
+The browser demo defaults to DINOv2 seed 43 with mirror TTA. Use `--model full` for all four released D3 members. The OpenCV entry point `python demo_try/live_demo.py --camera 0` defaults to a single seed-43 forward pass.
 
-Sur la Switch : Time Trial, Mario Kart Stadium, Mario + kart standard, **Smart Steering ON**.
+Use Smart Steering for the intended player experience. Left and right voice cues ask for a gentle turn. Hold cues can repeat in sustained turns. The turn-entry confidence threshold is 0.60 and a strong prediction can trigger at 0.80. Voice mode returns to straight silently. The beep mode uses direction ticks and a centered release click. The voice player prefers the [ElevenLabs clips](voice_eleven/) and falls back to macOS `say` for missing clips.
 
-## Round 2 — item HUD (à faire maintenant)
+## HUD tools
 
-1. **Collecter** des crops du cercle haut-gauche :
-   ```bash
-   python demo_try/collect_items.py --video ~/Desktop/video.mov --crop 0,184,3420,2106
-   ```
-   Vérifie `demo_try/item_crops/_preview_box.jpg` (rectangle vert = zone item).
-
-2. **Trier** les images dans `demo_try/item_templates/<nom>/`  
-   ex. `banana/`, `mushroom/`, `golden_mushroom/`, `fire_flower/`, `red_shell/`, `triple_red_shell/`, `blue_shell/`, `star/`, `blooper/`, `bullet/`, `lightning/`, `empty/`.
-
-3. **Tester** :
-   ```bash
-   python demo_try/test_item_detector.py --video ~/Desktop/video.mov --crop 0,184,3420,2106 --show
-   ```
-   Tu dois voir `SAY Banana` seulement quand l’item **change**.
-
-4. **Branché dans le live** (`Brain` dans `live_demo.py`) :
-   - même frame redressée → D3 (virages) + templates item ;
-   - l’item ne parle **que s’il change** et **seulement hors virage** (sinon il attend) ;
-   - priorité audio : direction, puis icône, puis place.
-
-Le [rapport de détection des objets](rapport_detection_objets.md) décrit les filtres de présence du disque, de couleur et de stabilité après la roulette, ainsi que les résultats des rejeux.
-
-## Classement (place en bas à droite)
-
-Même pipeline que les items, HUD `1st` / `2nd` / … :
-
-```bash
-# vidéo Mac letterbox (3420×2214) :
-python demo_try/collect_ranks.py --video "ta_video.mov" --crop 0,182,3420,2106
-python demo_try/test_rank_detector.py --video "ta_video.mov" --crop 0,182,3420,2106
-
-# capture déjà 16:9 (WhatsApp / Continuity / web demo) : pas de --crop
-python demo_try/collect_ranks.py --video "ta_video.mp4"
-python demo_try/test_rank_detector.py --video "ta_video.mp4"
-# trier demo_try/rank_crops/ → demo_try/rank_templates/1/  2/  3/ …
+```sh
+python demo_try/test_rank_detector.py --video race.mp4
+python demo_try/test_item_detector.py --video race.mp4
+python demo_try/collect_items.py --video race.mp4
+python demo_try/collect_ranks.py --video race.mp4
 ```
 
-En live, la place est lue par le Ranking Sensor V3 et dite **toutes les 20 à 30 secondes** (`You're in first place.`, …), après la direction et l’icône. Les clips ElevenLabs sont dans `demo_try/voice_eleven/<id>.mp3` ; s’ils manquent, la démo retombe sur `say`.
+Add `--crop x0,y0,x1,y1` for letterboxed footage and `--show` to the replay commands for an OpenCV visualization. The rank replay uses the [live Ranking Sensor V3](../ml/ranking/SENSOR_INTEGRATION.md) and video timestamps. The earlier [rank template bank](rank_templates/) remains available for legacy template comparisons. Reference images for the live system are in [`ml/ranking/samples`](../ml/ranking/samples/). Item references are in [`item_templates`](item_templates/) and method details are in the [item detector notes](rapport_detection_objets.md).

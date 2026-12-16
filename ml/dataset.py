@@ -19,6 +19,8 @@ from PIL import Image
 from torch.utils.data import Dataset
 from torchvision import transforms
 
+from ml.kart_mask import mask_rgb_image
+
 
 # Identifiants entiers des classes ; l'ordre sert aussi pour les matrices
 # de confusion (lignes/colonnes LEFT, STRAIGHT, RIGHT) dans tout le projet.
@@ -39,8 +41,11 @@ class MarioKartDataset(Dataset):
         transform: transformation PIL -> tenseur (défaut : resize 224x224).
     """
 
-    def __init__(self, csv_path, root_dir, split=None, transform=None):
+    def __init__(self, csv_path, root_dir, split=None, transform=None, *,
+                 mask_kart=False, include_angle=False):
         self.root_dir = Path(root_dir)
+        self.mask_kart = mask_kart
+        self.include_angle = include_angle
 
         with open(csv_path, newline="", encoding="utf-8") as f:
             self.rows = list(csv.DictReader(f))
@@ -88,9 +93,14 @@ class MarioKartDataset(Dataset):
         with Image.open(image_path) as img:
             image = img.convert("RGB")
 
+        if self.mask_kart:
+            image = mask_rgb_image(image, row["video_id"])
         image = self.transform(image)
 
         label = LABEL_TO_ID[row["label"]]
         label = torch.tensor(label, dtype=torch.long)
+
+        if self.include_angle:
+            return image, label, torch.tensor(float(row["angle"]), dtype=torch.float32)
 
         return image, label

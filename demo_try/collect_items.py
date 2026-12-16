@@ -2,7 +2,7 @@
 
 Examples (from repo root):
   # clean capture already cropped to the game area
-  python demo_try/collect_items.py --video ~/Desktop/video.mov --crop 0,184,3420,2106
+  python demo_try/collect_items.py --video video.mov --crop 0,184,3420,2106
 
   # iPhone footage
   python demo_try/collect_items.py --video ~/Downloads/IMG_3928.MOV --crop 25,-32,1850,995

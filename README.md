@@ -1,157 +1,175 @@
-# Kartificial - Mario Kart AI Copilot
+# Kartificial
 
-Dataset (images et labels) : https://drive.google.com/drive/folders/1tNVUVE-Yofwk_gwPlgE_Ovv5LK-IOcLc
+Kartificial is a prototype voice copilot for people with visual impairments playing Mario Kart 8 Deluxe. It watches a gameplay capture and announces turns, held items and race position. The player keeps control of the kart. The integrated demo was designed around Smart Steering and English cues. This is an EPFL CS-433 Machine Learning for Science project.
 
-**D3 DINOv2 release.** The historical D3 ensemble achieved 80.11% accuracy and
-0.7903 macro-F1 on Kartificial's v3 P1 validation set. See the
-[English D3 model and integration guide](ml/d3/README.md) for weights,
-installation, inference and fine-tuning.
+## System architecture
 
-Prototype de **copilote vocal** pour aider des joueurs malvoyants à jouer à
-*Mario Kart 8 Deluxe* : le système observe le jeu (à terme, une caméra iPhone
-filme l'écran) et propose une instruction de direction. Projet EPFL ML4Science,
-automne 2026.
-
-```
-Caméra / frame du jeu -> prétraitement -> modèle ML (P2) -> scores JSON
-    -> Decision Engine (P3) -> filtrage / sélection des instructions -> voix
-```
-
-| Rôle | Responsabilité |
-|---|---|
-| **P1** | Collecte et annotation des images/vidéos, qualité et définition des labels |
-| **P2 (ML)** | Datasets, baselines, modèles, entraînement, métriques, analyse d'erreurs, interface de prédiction, latence — **ce dépôt** (`ml/`) |
-| **P3** | Capture caméra iPhone, intégration des prédictions, Decision Engine, filtrage temporel, voix |
-
-## Ce que fait la partie ML
-
-Classification de la direction en **3 classes** : `LEFT` (0), `STRAIGHT` (1),
-`RIGHT` (2), à partir d'une image (ou d'une courte séquence). Pour la v3,
-P1 déduit le label de la trajectoire à venir sur la minimap. Le modèle reçoit
-l'image courante. Les frames sont extraites à **5 FPS**.
-
-**Modèle de référence pour la démo** — ResNet18 spatial v3, graine 45.
-Son checkpoint est disponible dans [`models/`](models/README.md), avec la
-commande d'inférence et les résultats v3. Les expériences antérieures sur
-le dataset v1 sont documentées dans [`docs/ML_EXPERIMENTS.md`](docs/ML_EXPERIMENTS.md).
-
-## Structure du dépôt
-
-```
-ml/                  code ML (chaque fichier est documenté en en-tête)
-  prepare_*.py         génération des CSV (sous-ensembles, dataset complet, cibles futures)
-  dataset.py           dataset statique ; sequence_dataset.py : fenêtres temporelles
-  train.py             entraînement statique (ResNet18 / EfficientNet-B0)
-  temporal_model.py, train_temporal.py   modèle temporel (E6, E7)
-  evaluate*.py, compare_temporal.py      évaluations (val uniquement)
-  evaluate_future.py, baseline_persistence.py   prédiction anticipative
-  predict.py, predict_sequence.py, benchmark.py  interface P3 et latence
-  audit_labels.py      audit visuel des labels
-tests/               74 tests automatisés (unittest)
-docs/ML_EXPERIMENTS.md   registre des expériences et commandes
-requirements.txt     dépendances (versions exactes)
-data/, runs/         NON versionnés (images, CSV, checkpoints, résultats)
+```mermaid
+flowchart LR
+    A[Camera or recorded gameplay] --> B[Screen crop and perspective correction]
+    B --> C[DINOv2 direction prediction]
+    B --> D[Item HUD template matching]
+    B --> E[Ranking Sensor V3]
+    C --> F[Direction, item and rank cue policy]
+    D --> F
+    E --> F
+    F --> G[Local audio clips and status]
 ```
 
-## Installation
+P1 prepares supervised labels offline. P2 learns LEFT, STRAIGHT and RIGHT from the current image. P3 rectifies the capture and schedules cues. The web demo reads the latest frame in an target loop of eight observations per second. The offline P1 and D3 video tools run at 5 Hz. Actual live throughput depends on capture and inference speed.
 
-Windows, Python 3.11, GPU NVIDIA recommandé (les résultats ont été obtenus sur
-une RTX 4090 Laptop, CUDA 13.0).
+## Repository structure
+
+| Path | Contents |
+| --- | --- |
+| [`p1/minimap/`](p1/minimap/) | Producer's v3 extraction, minimap tracking and labeling tools |
+| [`ml/d3/`](ml/d3/) | Direction architecture, training, inference, evaluation and four FT3 deltas |
+| [`ml/ranking/`](ml/ranking/) | Ranking Sensor V3, reference images and integration guide |
+| [`demo_try/`](demo_try/) | Integrated web and OpenCV apps, HUD detectors and voice assets |
+| [`app/`](app/) | CLI for simulation, CSV replay or full D3 direction inference |
+| [`models/`](models/) | Historical ResNet18 hard-label and Soft3 checkpoints |
+| [`reproduction/`](reproduction/) | Fixed v3 manifests, baseline settings and archived validation predictions |
+| [`docs/ML_EXPERIMENTS.md`](docs/ML_EXPERIMENTS.md) | Historical ML experiment registry |
+| [`tests/`](tests/) | ML, data pipeline, HUD, ranking and decision tests |
+
+## Installation and environments
+
+Run all commands from the repository root. Use Python 3.11. On Windows PowerShell, create and activate a virtual environment.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# PyTorch GPU (CUDA 13.0), puis le reste
-pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu130
-pip install -r requirements.txt
-
-# Vérifier le GPU
-python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+py -3.11 -m venv .venv
+. ./.venv/Scripts/Activate.ps1
 ```
 
-Sans GPU : `pip install -r requirements.txt` seul fonctionne (entraînement très lent).
+On macOS or Linux, use `python3.11 -m venv .venv` and `source .venv/bin/activate`. For Windows or Linux CPU, install the official CPU wheels first.
 
-## Données
-
-Le dataset (images + `labels.csv`) n'est **pas** dans le dépôt. Placez-le
-n'importe où et passez son chemin en argument (`--root`) ; aucun chemin n'est
-codé en dur. Les CSV de travail sont générés dans `data/subsets/` :
-
-```powershell
-$root = "<chemin vers kart_dataset>"      # dossier contenant labels.csv et images/
-
-python -m ml.prepare_full --source "$root\labels.csv" --root "$root" --out data/subsets/full_v1_temporal.csv
+```sh
+python -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+python -m pip check
+python -m ml.d3 fetch
 ```
 
-Split **fixe par vidéo** (jamais frame par frame) : `mushroom`, `flower`, `star`
-= train ; `special` = validation ; `egg` = test (réservé, non utilisé pour choisir
-un modèle).
+For the historical Windows GPU setup, use the same first command with `https://download.pytorch.org/whl/cu130` as the index. On macOS, use `python -m pip install -r requirements.txt` to select native wheels, and use `--device cpu` as the portable option. The clean Windows CPU check used PyTorch 2.9.1+cpu, torchvision 0.24.1+cpu, NumPy 2.4.6, Pillow 13.0.0, OpenCV 4.14.0.94 and scikit-learn 1.9.1. The historical GPU evaluation used PyTorch 2.9.1+cu130 on an NVIDIA GeForce RTX 4090 Laptop GPU.
 
-## Démarrage rapide
+Install [FFmpeg](https://ffmpeg.org/download.html) with `libx264` to use the P1 video commands and export an annotated D3 MP4. FFmpeg 9.0.2 was used in the Windows check. Put it on PATH or supply `--ffmpeg` where available. Install one OpenCV distribution per environment. The full requirements select the desktop build for the OpenCV UI.
 
-Toutes les commandes s'exécutent depuis la **racine** du dépôt (`python -m ml.<module>`).
+The integrated voice demo targets macOS `afplay` for the shipped MP3 files and `say` for fallback speech. On other systems the web app can run in mute mode. Camera availability depends on the operating system, permissions and capture device.
 
-```powershell
-# 1. Entraîner la référence E0 (les valeurs par défaut de la CLI ne sont PAS celles d'E0 : les passer)
-python -m ml.train --csv data/subsets/full_v1.csv --root "$root" `
-  --epochs 12 --batch-size 32 --lr 0.0001 --patience 3 --out runs/full_v1_baseline
+## Dataset sources and preparation
 
-# 2. Évaluer sur la validation
-python -m ml.evaluate --csv data/subsets/full_v1.csv --root "$root" `
-  --checkpoint runs/full_v1_baseline/best_model.pt
+The team's [Kartificial dataset folder](https://drive.google.com/drive/folders/1tNVUVE-Yofwk_gwPlgE_Ovv5LK-IOcLc) lists `kart_dataset_v3_final.zip`, the P1 dataset from 25 November 2026. Download that named archive to `data/kart_dataset_v3_final.zip`. The [P1 dataset notes](p1/minimap/README.md) give the gameplay sources and capture conventions. Source videos are credited to ghostsofsociety and No More Lines. The v2 and v5 archives belong to separate experiments.
 
-# 3. Prédire sur une image
-python -m ml.predict --checkpoint runs/full_v1_baseline/best_model.pt `
-  --image "$root\images\ghosts_special_cup\ghosts_special_cup_00368.jpg" --timestamp-s 1.0
-
-# 4. Lancer les tests
-python -m unittest discover -s tests -t . -v
+```sh
+python -m reproduction.prepare_v3 data/train-val.csv --archive data/kart_dataset_v3_final.zip --dataset-root data/v3
 ```
 
-Un entraînement produit dans `--out` : `config.json` (hyperparamètres),
-`metrics.csv` (historique par époque) et `best_model.pt` (meilleur checkpoint
-selon la macro-F1 de validation).
+The command copies only the road images listed in the frozen train and validation manifests, checking ZIP entry integrity on read. It also produces the combined manifest used by the ResNet18 trainer. With the original v3 directory already available, use `python -m reproduction.prepare_v3 data/train-val.csv` and pass the existing directory as the dataset root in the commands below.
 
-## Interface avec P3 (contrat JSON)
+| Historical split | Circuits | Labeled images |
+| --- | ---: | ---: |
+| Train | 29 | 25,343 |
+| Validation | 6 | 3,897 |
+| Independent test, reserved | 6 | 6,178 |
 
-`ml.predict.MarioKartPredictor` renvoie **exactement 5 champs** (ne pas
-l'enrichir sans accord avec P3) :
+All captures of a circuit are assigned to the same split. The fixed [train](reproduction/v3/train.csv) and [validation](reproduction/v3/val.csv) manifests contain relative paths. [Split provenance](reproduction/v3/README.md) records the held-out circuit identifiers. The independent test remains closed.
 
-```json
-{
-  "timestamp_s": 12.40,
-  "left": 0.08,
-  "straight": 0.12,
-  "right": 0.80,
-  "checkpoint": "resnet18-v1"
-}
+## Automatic labeling
+
+P1 samples at 5 Hz, extracts a 448 × 314 road crop and tracks the player's icon on the minimap. The pipeline filters non-race frames and smooths the positions with a five-sample centered median and a three-sample centered mean. For time *t*, it compares the two chords from *t* to *t* + 0.6 s and from *t* + 0.6 s to *t* + 1.6 s. Angles below −15° are LEFT, above +15° are RIGHT and the intervening range is STRAIGHT. P1 removes unusable trajectories and the end of each race. Future positions are used in label generation. Both shipped direction architectures take current-frame pixels.
+
+Use a pretrimmed 16:9 race and a template of the correct player icon at the reference scale for the portable labeling example.
+
+```sh
+python -m ml.d3.track race.mp4 --geometry fullscreen --icon player_icon.png --output-dir data/prepared
+python -m ml.d3.labels data/prepared
 ```
 
-- `timestamp_s` est fourni par l'appelant (le modèle n'a pas d'horloge).
-- `left`/`straight`/`right` sont des sorties softmax, **pas des probabilités
-  calibrées**.
-- `checkpoint` est un identifiant de version à faire varier pour tracer les résultats.
-- Le predictor charge la taille d'entrée et la normalisation **depuis le
-  checkpoint** et gère les anciens checkpoints ResNet18 (sans clé `architecture`).
+For matching original capture geometry and race segmentation, use the producer pipeline and inspect its track and label CSVs. The optional `--normalize` flag converts clean 16:9 footage to the reference capture geometry described in the [D3 technical guide](ml/d3/README.md).
 
-```python
-from PIL import Image
-from ml.predict import MarioKartPredictor
-
-predictor = MarioKartPredictor("runs/full_v1_baseline/best_model.pt", checkpoint_id="resnet18-v1")
-result = predictor.predict(Image.open("frame.jpg"), timestamp_s=12.4)
+```sh
+python p1/minimap/tools/process_video.py race.mp4 --name local_race --root data/p1 --normalize --icon player_icon.png
 ```
 
-Une prédiction image par image n'est **pas** une annonce vocale : le rythme, la
-stabilité et les seuils relèvent du Decision Engine (P3).
+## Models and training
 
-## Règles de travail
+The ResNet18 baseline initializes from Torchvision ImageNet weights. It uses 2 × 3 spatial pooling and a three-class head. The released hard-label ensemble averages the four seeds 42–45 and their horizontally mirrored views, correcting LEFT and RIGHT before averaging. Soft3 linearly mixes a turn target with STRAIGHT within 3° of the corresponding threshold.
 
-- **Ne jamais utiliser le split test pour choisir un modèle.** Les outils
-  d'évaluation sont limités à `val`.
-- Un répertoire `--out` **distinct** par expérience (un run existant n'est pas protégé).
-- Aucune frame future en entrée d'un modèle ; labels et CSV existants jamais modifiés
-  à la main (tout CSV dérivé est généré par un script).
-- `data/` et `runs/` restent hors de Git (images, checkpoints, résultats lourds) ;
-  les résultats à conserver sont consignés dans `docs/ML_EXPERIMENTS.md`.
+D3 uses Meta's zero-register DINOv2 ViT-S/14. Each of four seeds trains an MLP from 2 × 3 pooled patches, then fine-tunes the last four transformer blocks and that head. At inference the four members share their frozen prefix. They average eight probability vectors across four seeds and two views. The [D3 technical guide](ml/d3/README.md) records preprocessing, optimizer settings, selection, exact model hashes and historical ablations. The base model and pinned source archive are downloaded and SHA-256 verified by `python -m ml.d3 fetch`. The delta files are in Git. Set `KARTIFICIAL_D3_CACHE` or the D3 command's `--assets-dir` to use an alternate cache.
+
+The integrated web demo defaults to the released **seed 43 with its mirror**. `--model fast` uses seed 43 once and `--model full` uses the exact evaluated four-member D3. The OpenCV demo defaults to `fast`. The D3 CLI and `app.run_demo --source d3` load the full ensemble.
+
+Use a new output path for every run. The first two commands are the v3 ResNet18 seed-45 recipes. Use separate runs with seeds 42, 43 and 44 to repeat the other hard-label members.
+
+```sh
+python -m ml.train --csv data/train-val.csv --root data/v3 --architecture resnet18_spatial --split-by-track --mask-kart --seed 45 --epochs 12 --batch-size 32 --lr 0.0001 --patience 3 --out runs/resnet18-hard-45
+python -m ml.train --csv data/train-val.csv --root data/v3 --architecture resnet18_spatial --split-by-track --mask-kart --soft3 --seed 45 --epochs 12 --batch-size 32 --lr 0.0001 --patience 3 --out runs/resnet18-soft3-45
+python -m ml.d3.train --train reproduction/v3/train.csv --val reproduction/v3/val.csv --dataset-root data/v3 --seed 43 --device cuda --out ft3-seed43.pt
+```
+
+Repeat the D3 command for seeds 42, 44 and 45 to train four members. The portable D3 training command writes full editable member states. It computes features online. The supplied historical deltas reproduce the released ensemble directly. Add `--from-release` to start a new fine-tune from a released delta.
+
+## Evaluation and reproducibility
+
+Run the tests and recover the historical metrics from archived, aligned predictions without downloading the gameplay crops.
+
+```sh
+python -m unittest discover -s tests -t .
+python -m unittest ml.d3.tests
+python -m ml.baseline --csv data/train-val.csv --split-by-track
+python -m ml.d3.evaluate reproduction/predictions/resnet18-hard.csv --archived-predictions
+python -m ml.d3.evaluate reproduction/predictions/resnet18-soft3.csv --archived-predictions
+python -m ml.d3.evaluate reproduction/predictions/resnet18-ensemble-tta.csv --archived-predictions
+python -m ml.d3.evaluate reproduction/predictions/d3.csv --archived-predictions
+```
+
+To reproduce predictions from the actual validation images, run the following. You can use `--device cpu` for the last two commands.
+
+```sh
+python -m ml.evaluate --csv reproduction/v3/val.csv --root data/v3 --checkpoint models/spatial-v3-seed45.pt --batch-size 32
+python -m ml.evaluate --csv reproduction/v3/val.csv --root data/v3 --checkpoint models/spatial-v3-soft3-seed45.pt --batch-size 32
+python -m reproduction.resnet18_ensemble reproduction/v3/val.csv --dataset-root data/v3 --device cuda
+python -m ml.d3.evaluate reproduction/v3/val.csv --dataset-root data/v3 --device cuda
+```
+
+## Ranking, items and voice
+
+Ranking Sensor V3 checks the SHA-256 of its frozen inventory and 61 reference images. It extracts the lower-right HUD, uses a hybrid edge/template and color recognizer, then requires two distinct and consecutive agreeing captures. A rank expires after 600 ms without a valid update. The voice policy schedules place announcements every 20–30 seconds with lower priority than direction and items. See the [ranking integration guide](ml/ranking/SENSOR_INTEGRATION.md).
+
+The item detector checks for a plausible upper-left HUD disk, matches grayscale templates with color vetoes and confirms that the icon has stabilized after the roulette. Only confirmed held items are eligible for speech. See the [item detector notes](demo_try/rapport_detection_objets.md). The shipped ElevenLabs clips play locally, with macOS speech fallback. Cues use the priority direction, then item, then rank.
+
+## Live demo and replay
+
+```sh
+python demo_try/web_demo.py --device cpu --log-dir=
+python demo_try/web_demo.py --input race.mp4 --model full --source nml --device cpu --log-dir=
+python -m app.run_demo --source sim --speed 0 --no-audio
+python -m ml.d3 video race.mp4 --source nml --geometry fullscreen --csv predictions.csv --annotated annotated.mp4
+python demo_try/test_rank_detector.py --video race.mp4
+python demo_try/test_item_detector.py --video race.mp4
+```
+
+Open the web page at [localhost:8000](http://localhost:8000), select the camera or recorded video, select the four screen corners for camera footage, and start the session. Use the Voice control on macOS, or Mute for visual verification. For a clean 16:9 recording, calibration is skipped. For recorded footage of a monitor, add `--rectify-video`. Select `--source ghosts` for Ghosts footage. A letterboxed file can be cropped with `--crop x0,y0,x1,y1`. The optional event/frame logger writes to the directory passed in `--log-dir`; the examples disable it.
+
+## Results and limitations
+
+All rows below are measured on the same **historical P1 validation split**. The last row uses the full D3 ensemble.
+
+| Direction method | Accuracy | Macro-F1 |
+| --- | ---: | ---: |
+| Always STRAIGHT | 54.32% | 0.2347 |
+| ResNet18, hard targets | 68.33% | 0.6637 |
+| ResNet18, Soft3 | 70.67% | 0.6816 |
+| Four ResNet18 hard-label members + mirror TTA | 74.88% | 0.7226 |
+| D3, four FT3 members + mirror TTA | **80.11%** | **0.7903** |
+
+D3 predicted 3,122 of 3,897 frames correctly, with 370 false turns, 378 missed turns and 27 opposite-direction errors. Its historical batch-of-one GPU inference was 8.13 ms median and 16.93 ms at the 95th percentile, excluding capture, decoding, HUD processing and playback. The automatic targets follow the driver's movement, which can reflect drift and line choice. Adjacent frames are correlated. HUD geometry, capture quality and track coverage limit generalization. The system is a prototype with remaining work on camera robustness, live playback and accessibility outcomes.
+
+## References and acknowledgements
+
+- Oquab et al., *DINOv2: Learning Robust Visual Features without Supervision*. The [pinned implementation and pretrained ViT-S/14](https://github.com/facebookresearch/dinov2/tree/7764ea0f912e53c92e82eb78a2a1631e92725fc8) are by Meta AI. [Paper](https://arxiv.org/abs/2304.07193)
+- He et al., *Deep Residual Learning for Image Recognition*. The ResNet18 experiments initialize using the Torchvision implementation and ImageNet weights. [Paper](https://arxiv.org/abs/1512.03385) · [Torchvision ResNet18](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html)
+- [PyTorch](https://pytorch.org/), [Torchvision](https://github.com/pytorch/vision), [NumPy](https://numpy.org/), [Pillow](https://python-pillow.org/), [OpenCV](https://opencv.org/), [scikit-learn](https://scikit-learn.org/) and [FFmpeg](https://ffmpeg.org/) provide training, preprocessing, evaluation and video support. [ElevenLabs](https://elevenlabs.io/) generated the shipped speech clips.
+- Thanks to the gameplay creators listed in the [P1 source table](p1/minimap/README.md) and the [EPFL Machine Learning course](https://www.epfl.ch/labs/mlo/machine-learning-cs-433/). Mario Kart 8 Deluxe and its game artwork belong to Nintendo.
+
+See the [submission checklist](SUBMISSION_CHECKLIST.md) for verification and remaining limitations.

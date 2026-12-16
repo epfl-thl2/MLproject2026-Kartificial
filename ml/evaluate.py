@@ -72,11 +72,12 @@ def main(args):
         root_dir=args.root,
         split="val",  # jamais "test" pour la sélection de modèles
         transform=transform,
+        mask_kart=checkpoint.get("mask_kart", False),
     )
 
     loader = DataLoader(
         dataset,
-        batch_size=16,
+        batch_size=getattr(args, "batch_size", 16),
         shuffle=False,
         num_workers=0,
     )
@@ -95,7 +96,7 @@ def main(args):
             images = images.to(device)
 
             logits = model(images)
-            predictions = logits.argmax(dim=1)
+            predictions = logits.softmax(dim=1).argmax(dim=1)
 
             y_true.extend(labels.tolist())
             y_pred.extend(predictions.cpu().tolist())
@@ -164,5 +165,6 @@ if __name__ == "__main__":
     parser.add_argument("--csv", required=True)
     parser.add_argument("--root", required=True)
     parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--batch-size", type=int, default=16)
 
     main(parser.parse_args())

@@ -6,3 +6,18 @@ runs/
 checkpoints/
 .ipynb_checkpoints/
 app/.audio_cache/
+
+# Local credentials and experiment outputs
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.pytest_cache/
+venv/
+/tmp/
+/output/
+/logs/
+/demo_try/demo_logs/

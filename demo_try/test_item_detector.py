@@ -1,6 +1,6 @@
 """Replay a video and print item detections (for checking templates).
 
-  python demo_try/test_item_detector.py --video ~/Desktop/video.mov --crop 0,184,3420,2106
+  python demo_try/test_item_detector.py --video video.mov --crop 0,184,3420,2106
 """
 from __future__ import annotations
 

@@ -50,7 +50,7 @@ def main():
             raise ValueError("Use only authorized historical validation rows.")
         if model is None:
             target.append(row["p1_label"])
-            predicted.append(row["d3_prediction"])
+            predicted.append(row["prediction"] if "prediction" in row else row["d3_prediction"])
         else:
             if args.dataset_root is None:
                 parser.error("--dataset-root is required to evaluate images")

@@ -10,7 +10,7 @@ Controls:
   q / Esc        quit without saving
 
 Example:
-  python demo_try/tune_item_box.py --video ~/Desktop/video.mov --crop 0,184,3420,2106
+  python demo_try/tune_item_box.py --video video.mov --crop 0,184,3420,2106
   python demo_try/tune_item_box.py --video ~/Downloads/IMG_3928.MOV --crop 25,-32,1850,995
 """
 from __future__ import annotations
