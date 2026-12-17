@@ -1,5 +1,7 @@
 # Kartificial
 
+**[Read the final scientific report (PDF)](docs/report/Kartificial_Final_Report.pdf)**
+
 Kartificial is a prototype voice copilot for people with visual impairments playing Mario Kart 8 Deluxe. It watches a gameplay capture and announces turns, held items and race position. The player keeps control of the kart. The integrated demo was designed around Smart Steering and English cues. This is an EPFL CS-433 Machine Learning project.
 
 ## System architecture
