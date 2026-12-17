@@ -1,0 +1,7 @@
+{
+  "frozen_at": "2026-12-17T13:59:54.8996636+01:00",
+  "release_commit": "4542065c7db1cd9398c4bd69c6b67b6e3eb3d55d",
+  "evaluator_sha256": "67195dcbe6d1b488a9e5600762528c5c60317992a3289a43da379c56461ef425",
+  "test_manifest_sha256": "55b92bfb7b435c552409bc7d147568007d87dde5f2e533e742444d2183f48fe6",
+  "policy": "Seven fixed configurations, original P1 v3 labels, CUDA FP32, masks from release, batch 1 DINOv2 and batch 32 ResNet18, fixed three-class macro-F1. Validation gate before reading test rows. Inference only."
+}

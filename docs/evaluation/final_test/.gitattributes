@@ -1,0 +1,7 @@
+# Keep the original evaluation artifacts byte-identical across checkouts.
+FINAL_TEST_REPORT.md -text whitespace=cr-at-eol
+metrics.json -text whitespace=cr-at-eol
+validation_test.csv -text whitespace=cr-at-eol
+final_test_table.tex -text whitespace=cr-at-eol
+protocol_lock.json -text whitespace=cr-at-eol
+evaluate_final.py -text whitespace=cr-at-eol

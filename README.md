@@ -70,9 +70,9 @@ The command copies only the road images listed in the frozen train and validatio
 | --- | ---: | ---: |
 | Train | 29 | 25,343 |
 | Validation | 6 | 3,897 |
-| Independent test, reserved | 6 | 6,178 |
+| Circuit-held-out test | 6 | 6,178 |
 
-All captures of a circuit are assigned to the same split. The fixed [train](reproduction/v3/train.csv) and [validation](reproduction/v3/val.csv) manifests contain relative paths. [Split provenance](reproduction/v3/README.md) records the held-out circuit identifiers. The independent test remains closed.
+All captures of a circuit are assigned to the same split. The fixed [train](reproduction/v3/train.csv) and [validation](reproduction/v3/val.csv) manifests contain relative paths. [Split provenance](reproduction/v3/README.md) records the held-out circuit identifiers. The 17 December evaluation reports aggregate results for the six held-out circuits. The test images, labels and manifest remain outside Git.
 
 ## Automatic labeling
 
@@ -164,6 +164,27 @@ All rows below are measured on the same **historical validation split**. The las
 | D3, four FT3 members + mirror TTA | **80.11%** | **0.7903** |
 
 D3 predicted 3,122 of 3,897 frames correctly, with 370 false turns, 378 missed turns and 27 opposite-direction errors. Its historical batch-of-one GPU inference was 8.13 ms median and 16.93 ms at the 95th percentile, excluding capture, decoding, HUD processing and playback. The automatic targets follow the driver's movement, which can reflect drift and line choice. Adjacent frames are correlated. HUD geometry, capture quality and track coverage limit generalization. The system is a prototype with remaining work on camera robustness, live playback and accessibility outcomes.
+
+## Final v3 test evaluation
+
+On 17 December 2026, seven frozen direction configurations were evaluated over **6,178 frames from six circuits excluded from training and validation**. The evaluation used the original P1 labels and the published preprocessing and checkpoints. The three classes contribute equally to macro-F1.
+
+| Configuration | Validation accuracy / macro-F1 | Test accuracy / macro-F1 |
+| --- | ---: | ---: |
+| D3, four FT3 members with mirror TTA | 80.11% / 0.7903 | 78.62% / 0.7549 |
+| Live demo, FT3 seed 43 with mirror TTA | 80.27% / 0.7891 | 77.84% / 0.7443 |
+
+The project previously used these test circuits to compare ResNet18 Hard with and without a kart mask, so the split was not fully blind at project level. The final DINOv2 configurations were frozen before the December evaluation. No optimization used the new test results. Six circuits and correlated neighboring frames limit the scope of generalization, and the labels describe driver motion inferred from the minimap.
+
+The [final evaluation archive](docs/evaluation/final_test/README.md) contains the original seven-model comparison, confusion matrices, per-circuit results, hashes, and instructions for reproducing the run.
+
+With the pinned software environment and access to the original v3 dataset and test manifest, run the frozen evaluator from the repository root. Replace the uppercase paths with authorized local paths. The fresh output path must be outside version control.
+
+```sh
+git worktree add --detach ../kartificial-frozen-evaluation 4542065c7db1cd9398c4bd69c6b67b6e3eb3d55d
+python -m ml.d3 --assets-dir data/d3-assets fetch
+python docs/evaluation/final_test/evaluate_final.py --release ../kartificial-frozen-evaluation --dataset-root /path/to/original-v3 --test-manifest /path/to/authorized-test.csv --assets data/d3-assets --output data/metrics-reproduction.json
+```
 
 ## References and acknowledgements
 

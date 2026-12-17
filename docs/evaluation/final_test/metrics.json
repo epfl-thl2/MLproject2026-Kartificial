@@ -1,0 +1,5113 @@
+{
+  "protocol": {
+    "release_commit": "4542065c7db1cd9398c4bd69c6b67b6e3eb3d55d",
+    "evaluator_sha256": "67195dcbe6d1b488a9e5600762528c5c60317992a3289a43da379c56461ef425",
+    "validation_manifest_sha256": "112b024b344f4ce453275eb7836f114d9b6af4df06b1fc948deb7d32b85f65b4",
+    "test_manifest_sha256": "55b92bfb7b435c552409bc7d147568007d87dde5f2e533e742444d2183f48fe6",
+    "producer_labels_sha256": "d62d16e8ee20e613d41ab209e826c96c5109b812e2f239e4c09c6930d2d19f45",
+    "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU",
+    "torch": "2.9.1+cu130",
+    "torchvision": "0.24.1+cu130",
+    "numpy": "2.4.6",
+    "pillow": "13.0.0",
+    "cuda_matmul_tf32": false,
+    "cudnn_tf32": true,
+    "hashes": {
+      "meta_source.zip": "04276715cddb29d45d05bff3a6fc132224dc27749b279ac98ad2ce4620e20d48",
+      "dinov2_vits14_pretrain.pth": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9",
+      "FT3_seed42.pt": "77152fc95ec276f301d4bf7db975cd106e11961d5cb361cb67ed91bd917e4372",
+      "FT3_seed43.pt": "46b62fbf451cef8d6e01c841b9dcc33d86c0250de95f921a9cbdba94fe8ef60b",
+      "FT3_seed44.pt": "66eb6adeee4864a86c05df9ff5cf8ac85084f725b5c59741b691894924f504e1",
+      "FT3_seed45.pt": "d4e366eab839b8178567b038ed550c1cf854e65622274ead288bfbb07779593d",
+      "spatial-v3-seed42.pt": "6efcea7896a4e2e47289ecb5915fd91981589ed3cc40299b1dd3d1121083e8e6",
+      "spatial-v3-seed43.pt": "64fcc721286fedb542acc68c870156c37ddb747baad7581f11a8d26b567385d5",
+      "spatial-v3-seed44.pt": "2eadada1096d6fad6af7a00b2765a0e77536388382cf6950826c3bdc9429e9b5",
+      "spatial-v3-seed45.pt": "642369744f4ccb0e90f78e6e7b3642730ffe6243fbe40cc18370e031ff300171",
+      "spatial-v3-soft3-seed45.pt": "64d182ca65bf18a79ecbfaa6dc590d361fb7bc64c2101a8922fccb5a794ee752"
+    }
+  },
+  "validation_archive": {
+    "resnet18_hard": [
+      2663,
+      0.663749774141749
+    ],
+    "resnet18_soft3": [
+      2754,
+      0.6815827355136118
+    ],
+    "resnet18_mirror": [
+      2918,
+      0.7225681212606304
+    ],
+    "ft3_43_mirror": [
+      3128,
+      0.7890682292135535
+    ],
+    "dino_no_mirror": [
+      3106,
+      0.7861569466248822
+    ],
+    "d3": [
+      3122,
+      0.7902976372301597
+    ]
+  },
+  "validation": {
+    "always_straight": {
+      "global": {
+        "n": 3897,
+        "correct": 2117,
+        "accuracy": 0.5432383885039774,
+        "macro_f1": 0.23467464804345417,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            0,
+            936,
+            0
+          ],
+          [
+            0,
+            2117,
+            0
+          ],
+          [
+            0,
+            844,
+            0
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 936,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "STRAIGHT": {
+            "support": 2117,
+            "precision": 0.5432383885039774,
+            "recall": 1.0,
+            "f1": 0.7040239441303625
+          },
+          "RIGHT": {
+            "support": 844,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "false_turns": 0,
+        "missed_turns": 1780,
+        "opposite_turns": 0
+      },
+      "by_circuit": {
+        "Mario Kart Stadium": {
+          "n": 582,
+          "correct": 387,
+          "accuracy": 0.6649484536082474,
+          "macro_f1": 0.26625386996904027,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              103,
+              0
+            ],
+            [
+              0,
+              387,
+              0
+            ],
+            [
+              0,
+              92,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 103,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 387,
+              "precision": 0.6649484536082474,
+              "recall": 1.0,
+              "f1": 0.7987616099071208
+            },
+            "RIGHT": {
+              "support": 92,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 195,
+          "opposite_turns": 0
+        },
+        "N64 Royal Raceway": {
+          "n": 672,
+          "correct": 315,
+          "accuracy": 0.46875,
+          "macro_f1": 0.2127659574468085,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              187,
+              0
+            ],
+            [
+              0,
+              315,
+              0
+            ],
+            [
+              0,
+              170,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 187,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 315,
+              "precision": 0.46875,
+              "recall": 1.0,
+              "f1": 0.6382978723404256
+            },
+            "RIGHT": {
+              "support": 170,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 357,
+          "opposite_turns": 0
+        },
+        "Super Bell Subway": {
+          "n": 615,
+          "correct": 292,
+          "accuracy": 0.47479674796747967,
+          "macro_f1": 0.21462697537669972,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              150,
+              0
+            ],
+            [
+              0,
+              292,
+              0
+            ],
+            [
+              0,
+              173,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 150,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 292,
+              "precision": 0.47479674796747967,
+              "recall": 1.0,
+              "f1": 0.6438809261300992
+            },
+            "RIGHT": {
+              "support": 173,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 323,
+          "opposite_turns": 0
+        },
+        "Sweet Sweet Canyon": {
+          "n": 688,
+          "correct": 363,
+          "accuracy": 0.5276162790697675,
+          "macro_f1": 0.23025689819219788,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              137,
+              0
+            ],
+            [
+              0,
+              363,
+              0
+            ],
+            [
+              0,
+              188,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 137,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 363,
+              "precision": 0.5276162790697675,
+              "recall": 1.0,
+              "f1": 0.6907706945765937
+            },
+            "RIGHT": {
+              "support": 188,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 325,
+          "opposite_turns": 0
+        },
+        "Thwomp Ruins": {
+          "n": 706,
+          "correct": 427,
+          "accuracy": 0.6048158640226629,
+          "macro_f1": 0.25125036775522214,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              206,
+              0
+            ],
+            [
+              0,
+              427,
+              0
+            ],
+            [
+              0,
+              73,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 206,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 427,
+              "precision": 0.6048158640226629,
+              "recall": 1.0,
+              "f1": 0.7537511032656664
+            },
+            "RIGHT": {
+              "support": 73,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 279,
+          "opposite_turns": 0
+        },
+        "Water Park": {
+          "n": 634,
+          "correct": 333,
+          "accuracy": 0.5252365930599369,
+          "macro_f1": 0.2295760082730093,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              153,
+              0
+            ],
+            [
+              0,
+              333,
+              0
+            ],
+            [
+              0,
+              148,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 153,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 333,
+              "precision": 0.5252365930599369,
+              "recall": 1.0,
+              "f1": 0.688728024819028
+            },
+            "RIGHT": {
+              "support": 148,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 301,
+          "opposite_turns": 0
+        }
+      }
+    },
+    "resnet18_hard": {
+      "global": {
+        "n": 3897,
+        "correct": 2663,
+        "accuracy": 0.6833461637156787,
+        "macro_f1": 0.663749774141749,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            639,
+            208,
+            89
+          ],
+          [
+            329,
+            1481,
+            307
+          ],
+          [
+            63,
+            238,
+            543
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 936,
+            "precision": 0.6197866149369544,
+            "recall": 0.6826923076923077,
+            "f1": 0.6497203863751907
+          },
+          "STRAIGHT": {
+            "support": 2117,
+            "precision": 0.7685521536066424,
+            "recall": 0.6995748700991969,
+            "f1": 0.7324431256181998
+          },
+          "RIGHT": {
+            "support": 844,
+            "precision": 0.5782747603833865,
+            "recall": 0.6433649289099526,
+            "f1": 0.6090858104318564
+          }
+        },
+        "false_turns": 636,
+        "missed_turns": 446,
+        "opposite_turns": 152
+      },
+      "by_circuit": {
+        "Mario Kart Stadium": {
+          "n": 582,
+          "correct": 382,
+          "accuracy": 0.6563573883161512,
+          "macro_f1": 0.612343595867992,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              83,
+              5,
+              15
+            ],
+            [
+              94,
+              240,
+              53
+            ],
+            [
+              19,
+              14,
+              59
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 103,
+              "precision": 0.42346938775510207,
+              "recall": 0.8058252427184466,
+              "f1": 0.5551839464882943
+            },
+            "STRAIGHT": {
+              "support": 387,
+              "precision": 0.9266409266409267,
+              "recall": 0.6201550387596899,
+              "f1": 0.7430340557275542
+            },
+            "RIGHT": {
+              "support": 92,
+              "precision": 0.4645669291338583,
+              "recall": 0.6413043478260869,
+              "f1": 0.5388127853881278
+            }
+          },
+          "false_turns": 147,
+          "missed_turns": 19,
+          "opposite_turns": 34
+        },
+        "N64 Royal Raceway": {
+          "n": 672,
+          "correct": 496,
+          "accuracy": 0.7380952380952381,
+          "macro_f1": 0.743600499781233,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              151,
+              35,
+              1
+            ],
+            [
+              19,
+              223,
+              73
+            ],
+            [
+              0,
+              48,
+              122
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 187,
+              "precision": 0.888235294117647,
+              "recall": 0.8074866310160428,
+              "f1": 0.84593837535014
+            },
+            "STRAIGHT": {
+              "support": 315,
+              "precision": 0.7287581699346405,
+              "recall": 0.707936507936508,
+              "f1": 0.7181964573268921
+            },
+            "RIGHT": {
+              "support": 170,
+              "precision": 0.6224489795918368,
+              "recall": 0.7176470588235294,
+              "f1": 0.6666666666666666
+            }
+          },
+          "false_turns": 92,
+          "missed_turns": 83,
+          "opposite_turns": 1
+        },
+        "Super Bell Subway": {
+          "n": 615,
+          "correct": 459,
+          "accuracy": 0.7463414634146341,
+          "macro_f1": 0.7303330192782426,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              84,
+              49,
+              17
+            ],
+            [
+              19,
+              226,
+              47
+            ],
+            [
+              8,
+              16,
+              149
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 150,
+              "precision": 0.7567567567567568,
+              "recall": 0.56,
+              "f1": 0.6436781609195402
+            },
+            "STRAIGHT": {
+              "support": 292,
+              "precision": 0.7766323024054983,
+              "recall": 0.773972602739726,
+              "f1": 0.7753001715265866
+            },
+            "RIGHT": {
+              "support": 173,
+              "precision": 0.6995305164319249,
+              "recall": 0.861271676300578,
+              "f1": 0.772020725388601
+            }
+          },
+          "false_turns": 66,
+          "missed_turns": 65,
+          "opposite_turns": 25
+        },
+        "Sweet Sweet Canyon": {
+          "n": 688,
+          "correct": 466,
+          "accuracy": 0.6773255813953488,
+          "macro_f1": 0.652004123018867,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              73,
+              52,
+              12
+            ],
+            [
+              26,
+              272,
+              65
+            ],
+            [
+              7,
+              60,
+              121
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 137,
+              "precision": 0.6886792452830188,
+              "recall": 0.5328467153284672,
+              "f1": 0.6008230452674898
+            },
+            "STRAIGHT": {
+              "support": 363,
+              "precision": 0.7083333333333334,
+              "recall": 0.7493112947658402,
+              "f1": 0.7282463186077643
+            },
+            "RIGHT": {
+              "support": 188,
+              "precision": 0.6111111111111112,
+              "recall": 0.6436170212765957,
+              "f1": 0.6269430051813472
+            }
+          },
+          "false_turns": 91,
+          "missed_turns": 112,
+          "opposite_turns": 19
+        },
+        "Thwomp Ruins": {
+          "n": 706,
+          "correct": 425,
+          "accuracy": 0.6019830028328612,
+          "macro_f1": 0.49425576989482134,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              150,
+              31,
+              25
+            ],
+            [
+              127,
+              260,
+              40
+            ],
+            [
+              12,
+              46,
+              15
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 206,
+              "precision": 0.5190311418685121,
+              "recall": 0.7281553398058253,
+              "f1": 0.6060606060606061
+            },
+            "STRAIGHT": {
+              "support": 427,
+              "precision": 0.771513353115727,
+              "recall": 0.6088992974238876,
+              "f1": 0.680628272251309
+            },
+            "RIGHT": {
+              "support": 73,
+              "precision": 0.1875,
+              "recall": 0.2054794520547945,
+              "f1": 0.19607843137254902
+            }
+          },
+          "false_turns": 167,
+          "missed_turns": 77,
+          "opposite_turns": 37
+        },
+        "Water Park": {
+          "n": 634,
+          "correct": 435,
+          "accuracy": 0.6861198738170347,
+          "macro_f1": 0.6512182302811879,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              98,
+              36,
+              19
+            ],
+            [
+              44,
+              260,
+              29
+            ],
+            [
+              17,
+              54,
+              77
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 153,
+              "precision": 0.6163522012578616,
+              "recall": 0.6405228758169934,
+              "f1": 0.6282051282051282
+            },
+            "STRAIGHT": {
+              "support": 333,
+              "precision": 0.7428571428571429,
+              "recall": 0.7807807807807807,
+              "f1": 0.7613469985358712
+            },
+            "RIGHT": {
+              "support": 148,
+              "precision": 0.616,
+              "recall": 0.5202702702702703,
+              "f1": 0.5641025641025641
+            }
+          },
+          "false_turns": 73,
+          "missed_turns": 90,
+          "opposite_turns": 36
+        }
+      }
+    },
+    "resnet18_soft3": {
+      "global": {
+        "n": 3897,
+        "correct": 2754,
+        "accuracy": 0.7066974595842956,
+        "macro_f1": 0.6815827355136118,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            629,
+            230,
+            77
+          ],
+          [
+            258,
+            1612,
+            247
+          ],
+          [
+            37,
+            294,
+            513
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 936,
+            "precision": 0.6807359307359307,
+            "recall": 0.6720085470085471,
+            "f1": 0.6763440860215054
+          },
+          "STRAIGHT": {
+            "support": 2117,
+            "precision": 0.7546816479400749,
+            "recall": 0.7614548889938593,
+            "f1": 0.7580531389607336
+          },
+          "RIGHT": {
+            "support": 844,
+            "precision": 0.6129032258064516,
+            "recall": 0.6078199052132701,
+            "f1": 0.6103509815585961
+          }
+        },
+        "false_turns": 505,
+        "missed_turns": 524,
+        "opposite_turns": 114
+      },
+      "by_circuit": {
+        "Mario Kart Stadium": {
+          "n": 582,
+          "correct": 444,
+          "accuracy": 0.7628865979381443,
+          "macro_f1": 0.7095551927766693,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              78,
+              20,
+              5
+            ],
+            [
+              51,
+              307,
+              29
+            ],
+            [
+              2,
+              31,
+              59
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 103,
+              "precision": 0.5954198473282443,
+              "recall": 0.7572815533980582,
+              "f1": 0.6666666666666666
+            },
+            "STRAIGHT": {
+              "support": 387,
+              "precision": 0.8575418994413407,
+              "recall": 0.7932816537467701,
+              "f1": 0.8241610738255034
+            },
+            "RIGHT": {
+              "support": 92,
+              "precision": 0.6344086021505376,
+              "recall": 0.6413043478260869,
+              "f1": 0.6378378378378379
+            }
+          },
+          "false_turns": 80,
+          "missed_turns": 51,
+          "opposite_turns": 7
+        },
+        "N64 Royal Raceway": {
+          "n": 672,
+          "correct": 509,
+          "accuracy": 0.7574404761904762,
+          "macro_f1": 0.7595997317236755,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              156,
+              27,
+              4
+            ],
+            [
+              21,
+              233,
+              61
+            ],
+            [
+              0,
+              50,
+              120
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 187,
+              "precision": 0.8813559322033898,
+              "recall": 0.8342245989304813,
+              "f1": 0.8571428571428571
+            },
+            "STRAIGHT": {
+              "support": 315,
+              "precision": 0.7516129032258064,
+              "recall": 0.7396825396825397,
+              "f1": 0.7456
+            },
+            "RIGHT": {
+              "support": 170,
+              "precision": 0.6486486486486487,
+              "recall": 0.7058823529411765,
+              "f1": 0.676056338028169
+            }
+          },
+          "false_turns": 82,
+          "missed_turns": 77,
+          "opposite_turns": 4
+        },
+        "Super Bell Subway": {
+          "n": 615,
+          "correct": 469,
+          "accuracy": 0.7626016260162601,
+          "macro_f1": 0.7524752034172572,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              97,
+              46,
+              7
+            ],
+            [
+              15,
+              246,
+              31
+            ],
+            [
+              7,
+              40,
+              126
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 150,
+              "precision": 0.8151260504201681,
+              "recall": 0.6466666666666666,
+              "f1": 0.7211895910780669
+            },
+            "STRAIGHT": {
+              "support": 292,
+              "precision": 0.7409638554216867,
+              "recall": 0.8424657534246576,
+              "f1": 0.7884615384615384
+            },
+            "RIGHT": {
+              "support": 173,
+              "precision": 0.7682926829268293,
+              "recall": 0.7283236994219653,
+              "f1": 0.7477744807121661
+            }
+          },
+          "false_turns": 46,
+          "missed_turns": 86,
+          "opposite_turns": 14
+        },
+        "Sweet Sweet Canyon": {
+          "n": 688,
+          "correct": 456,
+          "accuracy": 0.6627906976744186,
+          "macro_f1": 0.6365425259557037,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              78,
+              46,
+              13
+            ],
+            [
+              24,
+              273,
+              66
+            ],
+            [
+              13,
+              70,
+              105
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 137,
+              "precision": 0.6782608695652174,
+              "recall": 0.5693430656934306,
+              "f1": 0.6190476190476191
+            },
+            "STRAIGHT": {
+              "support": 363,
+              "precision": 0.7017994858611826,
+              "recall": 0.7520661157024794,
+              "f1": 0.726063829787234
+            },
+            "RIGHT": {
+              "support": 188,
+              "precision": 0.5706521739130435,
+              "recall": 0.5585106382978723,
+              "f1": 0.5645161290322581
+            }
+          },
+          "false_turns": 90,
+          "missed_turns": 116,
+          "opposite_turns": 26
+        },
+        "Thwomp Ruins": {
+          "n": 706,
+          "correct": 438,
+          "accuracy": 0.6203966005665722,
+          "macro_f1": 0.5301634313071496,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              142,
+              40,
+              24
+            ],
+            [
+              115,
+              273,
+              39
+            ],
+            [
+              8,
+              42,
+              23
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 206,
+              "precision": 0.5358490566037736,
+              "recall": 0.6893203883495146,
+              "f1": 0.6029723991507431
+            },
+            "STRAIGHT": {
+              "support": 427,
+              "precision": 0.7690140845070422,
+              "recall": 0.639344262295082,
+              "f1": 0.6982097186700768
+            },
+            "RIGHT": {
+              "support": 73,
+              "precision": 0.26744186046511625,
+              "recall": 0.3150684931506849,
+              "f1": 0.2893081761006289
+            }
+          },
+          "false_turns": 154,
+          "missed_turns": 82,
+          "opposite_turns": 32
+        },
+        "Water Park": {
+          "n": 634,
+          "correct": 438,
+          "accuracy": 0.6908517350157729,
+          "macro_f1": 0.6454240523206041,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              78,
+              51,
+              24
+            ],
+            [
+              32,
+              280,
+              21
+            ],
+            [
+              7,
+              61,
+              80
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 153,
+              "precision": 0.6666666666666666,
+              "recall": 0.5098039215686274,
+              "f1": 0.5777777777777777
+            },
+            "STRAIGHT": {
+              "support": 333,
+              "precision": 0.7142857142857143,
+              "recall": 0.8408408408408409,
+              "f1": 0.7724137931034483
+            },
+            "RIGHT": {
+              "support": 148,
+              "precision": 0.64,
+              "recall": 0.5405405405405406,
+              "f1": 0.5860805860805861
+            }
+          },
+          "false_turns": 53,
+          "missed_turns": 112,
+          "opposite_turns": 31
+        }
+      }
+    },
+    "resnet18_mirror": {
+      "global": {
+        "n": 3897,
+        "correct": 2918,
+        "accuracy": 0.7487811136771876,
+        "macro_f1": 0.7225681212606304,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            601,
+            285,
+            50
+          ],
+          [
+            138,
+            1772,
+            207
+          ],
+          [
+            18,
+            281,
+            545
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 936,
+            "precision": 0.7939233817701453,
+            "recall": 0.6420940170940171,
+            "f1": 0.7099822799763733
+          },
+          "STRAIGHT": {
+            "support": 2117,
+            "precision": 0.757912745936698,
+            "recall": 0.8370335380255078,
+            "f1": 0.7955106621773288
+          },
+          "RIGHT": {
+            "support": 844,
+            "precision": 0.6795511221945137,
+            "recall": 0.6457345971563981,
+            "f1": 0.6622114216281896
+          }
+        },
+        "false_turns": 345,
+        "missed_turns": 566,
+        "opposite_turns": 68
+      },
+      "by_circuit": {
+        "Mario Kart Stadium": {
+          "n": 582,
+          "correct": 493,
+          "accuracy": 0.8470790378006873,
+          "macro_f1": 0.8097198288547626,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              79,
+              24,
+              0
+            ],
+            [
+              27,
+              341,
+              19
+            ],
+            [
+              2,
+              17,
+              73
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 103,
+              "precision": 0.7314814814814815,
+              "recall": 0.7669902912621359,
+              "f1": 0.7488151658767772
+            },
+            "STRAIGHT": {
+              "support": 387,
+              "precision": 0.8926701570680629,
+              "recall": 0.8811369509043928,
+              "f1": 0.8868660598179454
+            },
+            "RIGHT": {
+              "support": 92,
+              "precision": 0.7934782608695652,
+              "recall": 0.7934782608695652,
+              "f1": 0.7934782608695652
+            }
+          },
+          "false_turns": 46,
+          "missed_turns": 41,
+          "opposite_turns": 2
+        },
+        "N64 Royal Raceway": {
+          "n": 672,
+          "correct": 525,
+          "accuracy": 0.78125,
+          "macro_f1": 0.7810708991860545,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              166,
+              20,
+              1
+            ],
+            [
+              29,
+              241,
+              45
+            ],
+            [
+              0,
+              52,
+              118
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 187,
+              "precision": 0.8512820512820513,
+              "recall": 0.8877005347593583,
+              "f1": 0.8691099476439791
+            },
+            "STRAIGHT": {
+              "support": 315,
+              "precision": 0.7699680511182109,
+              "recall": 0.765079365079365,
+              "f1": 0.767515923566879
+            },
+            "RIGHT": {
+              "support": 170,
+              "precision": 0.7195121951219512,
+              "recall": 0.6941176470588235,
+              "f1": 0.7065868263473054
+            }
+          },
+          "false_turns": 74,
+          "missed_turns": 72,
+          "opposite_turns": 1
+        },
+        "Super Bell Subway": {
+          "n": 615,
+          "correct": 480,
+          "accuracy": 0.7804878048780488,
+          "macro_f1": 0.7677239783698172,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              84,
+              62,
+              4
+            ],
+            [
+              11,
+              244,
+              37
+            ],
+            [
+              1,
+              20,
+              152
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 150,
+              "precision": 0.875,
+              "recall": 0.56,
+              "f1": 0.6829268292682927
+            },
+            "STRAIGHT": {
+              "support": 292,
+              "precision": 0.7484662576687117,
+              "recall": 0.8356164383561644,
+              "f1": 0.7896440129449838
+            },
+            "RIGHT": {
+              "support": 173,
+              "precision": 0.7875647668393783,
+              "recall": 0.8786127167630058,
+              "f1": 0.8306010928961749
+            }
+          },
+          "false_turns": 48,
+          "missed_turns": 82,
+          "opposite_turns": 5
+        },
+        "Sweet Sweet Canyon": {
+          "n": 688,
+          "correct": 482,
+          "accuracy": 0.7005813953488372,
+          "macro_f1": 0.6461516160478352,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              56,
+              72,
+              9
+            ],
+            [
+              6,
+              323,
+              34
+            ],
+            [
+              4,
+              81,
+              103
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 137,
+              "precision": 0.8484848484848485,
+              "recall": 0.40875912408759124,
+              "f1": 0.5517241379310345
+            },
+            "STRAIGHT": {
+              "support": 363,
+              "precision": 0.6785714285714286,
+              "recall": 0.8898071625344353,
+              "f1": 0.7699642431466031
+            },
+            "RIGHT": {
+              "support": 188,
+              "precision": 0.7054794520547946,
+              "recall": 0.5478723404255319,
+              "f1": 0.6167664670658682
+            }
+          },
+          "false_turns": 40,
+          "missed_turns": 153,
+          "opposite_turns": 13
+        },
+        "Thwomp Ruins": {
+          "n": 706,
+          "correct": 478,
+          "accuracy": 0.6770538243626062,
+          "macro_f1": 0.5711601876158484,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              130,
+              48,
+              28
+            ],
+            [
+              49,
+              323,
+              55
+            ],
+            [
+              2,
+              46,
+              25
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 206,
+              "precision": 0.7182320441988951,
+              "recall": 0.6310679611650486,
+              "f1": 0.6718346253229974
+            },
+            "STRAIGHT": {
+              "support": 427,
+              "precision": 0.7745803357314148,
+              "recall": 0.7564402810304449,
+              "f1": 0.7654028436018957
+            },
+            "RIGHT": {
+              "support": 73,
+              "precision": 0.23148148148148148,
+              "recall": 0.3424657534246575,
+              "f1": 0.27624309392265195
+            }
+          },
+          "false_turns": 104,
+          "missed_turns": 94,
+          "opposite_turns": 30
+        },
+        "Water Park": {
+          "n": 634,
+          "correct": 460,
+          "accuracy": 0.7255520504731862,
+          "macro_f1": 0.6811026042410315,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              86,
+              59,
+              8
+            ],
+            [
+              16,
+              300,
+              17
+            ],
+            [
+              9,
+              65,
+              74
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 153,
+              "precision": 0.7747747747747747,
+              "recall": 0.5620915032679739,
+              "f1": 0.6515151515151515
+            },
+            "STRAIGHT": {
+              "support": 333,
+              "precision": 0.7075471698113207,
+              "recall": 0.9009009009009009,
+              "f1": 0.7926023778071334
+            },
+            "RIGHT": {
+              "support": 148,
+              "precision": 0.7474747474747475,
+              "recall": 0.5,
+              "f1": 0.5991902834008097
+            }
+          },
+          "false_turns": 33,
+          "missed_turns": 124,
+          "opposite_turns": 17
+        }
+      }
+    },
+    "ft3_43_mirror": {
+      "global": {
+        "n": 3897,
+        "correct": 3128,
+        "accuracy": 0.8026687195278419,
+        "macro_f1": 0.7890682292135535,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            713,
+            199,
+            24
+          ],
+          [
+            144,
+            1793,
+            180
+          ],
+          [
+            4,
+            218,
+            622
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 936,
+            "precision": 0.8281068524970964,
+            "recall": 0.7617521367521367,
+            "f1": 0.7935447968836951
+          },
+          "STRAIGHT": {
+            "support": 2117,
+            "precision": 0.8113122171945701,
+            "recall": 0.8469532357109116,
+            "f1": 0.8287497111162468
+          },
+          "RIGHT": {
+            "support": 844,
+            "precision": 0.7530266343825666,
+            "recall": 0.7369668246445498,
+            "f1": 0.7449101796407186
+          }
+        },
+        "false_turns": 324,
+        "missed_turns": 417,
+        "opposite_turns": 28
+      },
+      "by_circuit": {
+        "Mario Kart Stadium": {
+          "n": 582,
+          "correct": 519,
+          "accuracy": 0.8917525773195877,
+          "macro_f1": 0.8674083404579859,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              98,
+              3,
+              2
+            ],
+            [
+              31,
+              341,
+              15
+            ],
+            [
+              3,
+              9,
+              80
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 103,
+              "precision": 0.7424242424242424,
+              "recall": 0.9514563106796117,
+              "f1": 0.8340425531914893
+            },
+            "STRAIGHT": {
+              "support": 387,
+              "precision": 0.9660056657223796,
+              "recall": 0.8811369509043928,
+              "f1": 0.9216216216216216
+            },
+            "RIGHT": {
+              "support": 92,
+              "precision": 0.8247422680412371,
+              "recall": 0.8695652173913043,
+              "f1": 0.8465608465608465
+            }
+          },
+          "false_turns": 46,
+          "missed_turns": 12,
+          "opposite_turns": 5
+        },
+        "N64 Royal Raceway": {
+          "n": 672,
+          "correct": 544,
+          "accuracy": 0.8095238095238095,
+          "macro_f1": 0.8092718416109252,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              157,
+              30,
+              0
+            ],
+            [
+              25,
+              263,
+              27
+            ],
+            [
+              0,
+              46,
+              124
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 187,
+              "precision": 0.8626373626373627,
+              "recall": 0.839572192513369,
+              "f1": 0.8509485094850948
+            },
+            "STRAIGHT": {
+              "support": 315,
+              "precision": 0.775811209439528,
+              "recall": 0.834920634920635,
+              "f1": 0.8042813455657493
+            },
+            "RIGHT": {
+              "support": 170,
+              "precision": 0.8211920529801324,
+              "recall": 0.7294117647058823,
+              "f1": 0.7725856697819314
+            }
+          },
+          "false_turns": 52,
+          "missed_turns": 76,
+          "opposite_turns": 0
+        },
+        "Super Bell Subway": {
+          "n": 615,
+          "correct": 494,
+          "accuracy": 0.8032520325203252,
+          "macro_f1": 0.8040596463114177,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              110,
+              33,
+              7
+            ],
+            [
+              15,
+              220,
+              57
+            ],
+            [
+              0,
+              9,
+              164
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 150,
+              "precision": 0.88,
+              "recall": 0.7333333333333333,
+              "f1": 0.8
+            },
+            "STRAIGHT": {
+              "support": 292,
+              "precision": 0.8396946564885496,
+              "recall": 0.7534246575342466,
+              "f1": 0.7942238267148014
+            },
+            "RIGHT": {
+              "support": 173,
+              "precision": 0.7192982456140351,
+              "recall": 0.9479768786127167,
+              "f1": 0.8179551122194514
+            }
+          },
+          "false_turns": 72,
+          "missed_turns": 42,
+          "opposite_turns": 7
+        },
+        "Sweet Sweet Canyon": {
+          "n": 688,
+          "correct": 535,
+          "accuracy": 0.7776162790697675,
+          "macro_f1": 0.7609487160247684,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              91,
+              37,
+              9
+            ],
+            [
+              13,
+              314,
+              36
+            ],
+            [
+              1,
+              57,
+              130
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 137,
+              "precision": 0.8666666666666667,
+              "recall": 0.6642335766423357,
+              "f1": 0.7520661157024794
+            },
+            "STRAIGHT": {
+              "support": 363,
+              "precision": 0.7696078431372549,
+              "recall": 0.8650137741046832,
+              "f1": 0.814526588845655
+            },
+            "RIGHT": {
+              "support": 188,
+              "precision": 0.7428571428571429,
+              "recall": 0.6914893617021277,
+              "f1": 0.7162534435261708
+            }
+          },
+          "false_turns": 49,
+          "missed_turns": 94,
+          "opposite_turns": 10
+        },
+        "Thwomp Ruins": {
+          "n": 706,
+          "correct": 533,
+          "accuracy": 0.7549575070821529,
+          "macro_f1": 0.6469164493432215,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              139,
+              61,
+              6
+            ],
+            [
+              35,
+              369,
+              23
+            ],
+            [
+              0,
+              48,
+              25
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 206,
+              "precision": 0.7988505747126436,
+              "recall": 0.6747572815533981,
+              "f1": 0.7315789473684211
+            },
+            "STRAIGHT": {
+              "support": 427,
+              "precision": 0.7719665271966527,
+              "recall": 0.8641686182669789,
+              "f1": 0.8154696132596685
+            },
+            "RIGHT": {
+              "support": 73,
+              "precision": 0.46296296296296297,
+              "recall": 0.3424657534246575,
+              "f1": 0.3937007874015748
+            }
+          },
+          "false_turns": 58,
+          "missed_turns": 109,
+          "opposite_turns": 6
+        },
+        "Water Park": {
+          "n": 634,
+          "correct": 503,
+          "accuracy": 0.7933753943217665,
+          "macro_f1": 0.7823375126251276,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              118,
+              35,
+              0
+            ],
+            [
+              25,
+              286,
+              22
+            ],
+            [
+              0,
+              49,
+              99
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 153,
+              "precision": 0.8251748251748252,
+              "recall": 0.7712418300653595,
+              "f1": 0.7972972972972973
+            },
+            "STRAIGHT": {
+              "support": 333,
+              "precision": 0.772972972972973,
+              "recall": 0.8588588588588588,
+              "f1": 0.813655761024182
+            },
+            "RIGHT": {
+              "support": 148,
+              "precision": 0.8181818181818182,
+              "recall": 0.668918918918919,
+              "f1": 0.7360594795539034
+            }
+          },
+          "false_turns": 47,
+          "missed_turns": 84,
+          "opposite_turns": 0
+        }
+      }
+    },
+    "dino_no_mirror": {
+      "global": {
+        "n": 3897,
+        "correct": 3106,
+        "accuracy": 0.7970233512958687,
+        "macro_f1": 0.7861569466248822,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            738,
+            175,
+            23
+          ],
+          [
+            189,
+            1728,
+            200
+          ],
+          [
+            8,
+            196,
+            640
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 936,
+            "precision": 0.7893048128342246,
+            "recall": 0.7884615384615384,
+            "f1": 0.7888829502939605
+          },
+          "STRAIGHT": {
+            "support": 2117,
+            "precision": 0.8232491662696522,
+            "recall": 0.8162494095418045,
+            "f1": 0.8197343453510436
+          },
+          "RIGHT": {
+            "support": 844,
+            "precision": 0.7415990730011588,
+            "recall": 0.7582938388625592,
+            "f1": 0.7498535442296427
+          }
+        },
+        "false_turns": 389,
+        "missed_turns": 371,
+        "opposite_turns": 31
+      },
+      "by_circuit": {
+        "Mario Kart Stadium": {
+          "n": 582,
+          "correct": 502,
+          "accuracy": 0.8625429553264605,
+          "macro_f1": 0.8396505753718163,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              92,
+              10,
+              1
+            ],
+            [
+              34,
+              326,
+              27
+            ],
+            [
+              0,
+              8,
+              84
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 103,
+              "precision": 0.7301587301587301,
+              "recall": 0.8932038834951457,
+              "f1": 0.8034934497816594
+            },
+            "STRAIGHT": {
+              "support": 387,
+              "precision": 0.9476744186046512,
+              "recall": 0.8423772609819121,
+              "f1": 0.8919288645690835
+            },
+            "RIGHT": {
+              "support": 92,
+              "precision": 0.75,
+              "recall": 0.9130434782608695,
+              "f1": 0.8235294117647058
+            }
+          },
+          "false_turns": 61,
+          "missed_turns": 18,
+          "opposite_turns": 1
+        },
+        "N64 Royal Raceway": {
+          "n": 672,
+          "correct": 552,
+          "accuracy": 0.8214285714285714,
+          "macro_f1": 0.8248349357118036,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              169,
+              18,
+              0
+            ],
+            [
+              32,
+              240,
+              43
+            ],
+            [
+              0,
+              27,
+              143
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 187,
+              "precision": 0.8407960199004975,
+              "recall": 0.9037433155080213,
+              "f1": 0.8711340206185567
+            },
+            "STRAIGHT": {
+              "support": 315,
+              "precision": 0.8421052631578947,
+              "recall": 0.7619047619047619,
+              "f1": 0.8
+            },
+            "RIGHT": {
+              "support": 170,
+              "precision": 0.7688172043010753,
+              "recall": 0.8411764705882353,
+              "f1": 0.8033707865168539
+            }
+          },
+          "false_turns": 75,
+          "missed_turns": 45,
+          "opposite_turns": 0
+        },
+        "Super Bell Subway": {
+          "n": 615,
+          "correct": 500,
+          "accuracy": 0.8130081300813008,
+          "macro_f1": 0.8147187923364528,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              115,
+              33,
+              2
+            ],
+            [
+              19,
+              228,
+              45
+            ],
+            [
+              0,
+              16,
+              157
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 150,
+              "precision": 0.8582089552238806,
+              "recall": 0.7666666666666667,
+              "f1": 0.8098591549295775
+            },
+            "STRAIGHT": {
+              "support": 292,
+              "precision": 0.8231046931407943,
+              "recall": 0.7808219178082192,
+              "f1": 0.8014059753954306
+            },
+            "RIGHT": {
+              "support": 173,
+              "precision": 0.7696078431372549,
+              "recall": 0.9075144508670521,
+              "f1": 0.8328912466843501
+            }
+          },
+          "false_turns": 64,
+          "missed_turns": 49,
+          "opposite_turns": 2
+        },
+        "Sweet Sweet Canyon": {
+          "n": 688,
+          "correct": 526,
+          "accuracy": 0.7645348837209303,
+          "macro_f1": 0.7515836920596933,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              103,
+              26,
+              8
+            ],
+            [
+              19,
+              299,
+              45
+            ],
+            [
+              8,
+              56,
+              124
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 137,
+              "precision": 0.7923076923076923,
+              "recall": 0.7518248175182481,
+              "f1": 0.7715355805243446
+            },
+            "STRAIGHT": {
+              "support": 363,
+              "precision": 0.7847769028871391,
+              "recall": 0.8236914600550964,
+              "f1": 0.803763440860215
+            },
+            "RIGHT": {
+              "support": 188,
+              "precision": 0.7005649717514124,
+              "recall": 0.6595744680851063,
+              "f1": 0.6794520547945205
+            }
+          },
+          "false_turns": 64,
+          "missed_turns": 82,
+          "opposite_turns": 16
+        },
+        "Thwomp Ruins": {
+          "n": 706,
+          "correct": 526,
+          "accuracy": 0.7450424929178471,
+          "macro_f1": 0.6493672536453285,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              146,
+              56,
+              4
+            ],
+            [
+              55,
+              354,
+              18
+            ],
+            [
+              0,
+              47,
+              26
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 206,
+              "precision": 0.7263681592039801,
+              "recall": 0.7087378640776699,
+              "f1": 0.7174447174447175
+            },
+            "STRAIGHT": {
+              "support": 427,
+              "precision": 0.774617067833698,
+              "recall": 0.8290398126463701,
+              "f1": 0.8009049773755657
+            },
+            "RIGHT": {
+              "support": 73,
+              "precision": 0.5416666666666666,
+              "recall": 0.3561643835616438,
+              "f1": 0.4297520661157025
+            }
+          },
+          "false_turns": 73,
+          "missed_turns": 103,
+          "opposite_turns": 4
+        },
+        "Water Park": {
+          "n": 634,
+          "correct": 500,
+          "accuracy": 0.7886435331230284,
+          "macro_f1": 0.775617617289743,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              113,
+              32,
+              8
+            ],
+            [
+              30,
+              281,
+              22
+            ],
+            [
+              0,
+              42,
+              106
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 153,
+              "precision": 0.7902097902097902,
+              "recall": 0.738562091503268,
+              "f1": 0.7635135135135135
+            },
+            "STRAIGHT": {
+              "support": 333,
+              "precision": 0.7915492957746478,
+              "recall": 0.8438438438438438,
+              "f1": 0.8168604651162791
+            },
+            "RIGHT": {
+              "support": 148,
+              "precision": 0.7794117647058824,
+              "recall": 0.7162162162162162,
+              "f1": 0.7464788732394366
+            }
+          },
+          "false_turns": 52,
+          "missed_turns": 74,
+          "opposite_turns": 8
+        }
+      }
+    },
+    "d3": {
+      "global": {
+        "n": 3897,
+        "correct": 3122,
+        "accuracy": 0.8011290736463946,
+        "macro_f1": 0.7902976372301597,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            726,
+            187,
+            23
+          ],
+          [
+            154,
+            1747,
+            216
+          ],
+          [
+            4,
+            191,
+            649
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 936,
+            "precision": 0.8212669683257918,
+            "recall": 0.7756410256410257,
+            "f1": 0.7978021978021979
+          },
+          "STRAIGHT": {
+            "support": 2117,
+            "precision": 0.8221176470588235,
+            "recall": 0.8252243741143127,
+            "f1": 0.8236680810938237
+          },
+          "RIGHT": {
+            "support": 844,
+            "precision": 0.7308558558558559,
+            "recall": 0.768957345971564,
+            "f1": 0.7494226327944573
+          }
+        },
+        "false_turns": 370,
+        "missed_turns": 378,
+        "opposite_turns": 27
+      },
+      "by_circuit": {
+        "Mario Kart Stadium": {
+          "n": 582,
+          "correct": 522,
+          "accuracy": 0.8969072164948454,
+          "macro_f1": 0.8742627958840957,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              96,
+              6,
+              1
+            ],
+            [
+              25,
+              344,
+              18
+            ],
+            [
+              2,
+              8,
+              82
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 103,
+              "precision": 0.7804878048780488,
+              "recall": 0.9320388349514563,
+              "f1": 0.8495575221238938
+            },
+            "STRAIGHT": {
+              "support": 387,
+              "precision": 0.9608938547486033,
+              "recall": 0.8888888888888888,
+              "f1": 0.9234899328859061
+            },
+            "RIGHT": {
+              "support": 92,
+              "precision": 0.8118811881188119,
+              "recall": 0.8913043478260869,
+              "f1": 0.8497409326424871
+            }
+          },
+          "false_turns": 43,
+          "missed_turns": 14,
+          "opposite_turns": 3
+        },
+        "N64 Royal Raceway": {
+          "n": 672,
+          "correct": 539,
+          "accuracy": 0.8020833333333334,
+          "macro_f1": 0.8056773858484013,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              167,
+              20,
+              0
+            ],
+            [
+              33,
+              234,
+              48
+            ],
+            [
+              0,
+              32,
+              138
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 187,
+              "precision": 0.835,
+              "recall": 0.893048128342246,
+              "f1": 0.8630490956072352
+            },
+            "STRAIGHT": {
+              "support": 315,
+              "precision": 0.8181818181818182,
+              "recall": 0.7428571428571429,
+              "f1": 0.778702163061564
+            },
+            "RIGHT": {
+              "support": 170,
+              "precision": 0.7419354838709677,
+              "recall": 0.8117647058823529,
+              "f1": 0.7752808988764045
+            }
+          },
+          "false_turns": 81,
+          "missed_turns": 52,
+          "opposite_turns": 0
+        },
+        "Super Bell Subway": {
+          "n": 615,
+          "correct": 495,
+          "accuracy": 0.8048780487804879,
+          "macro_f1": 0.8046914170102576,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              109,
+              31,
+              10
+            ],
+            [
+              14,
+              221,
+              57
+            ],
+            [
+              0,
+              8,
+              165
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 150,
+              "precision": 0.8861788617886179,
+              "recall": 0.7266666666666667,
+              "f1": 0.7985347985347986
+            },
+            "STRAIGHT": {
+              "support": 292,
+              "precision": 0.85,
+              "recall": 0.7568493150684932,
+              "f1": 0.8007246376811594
+            },
+            "RIGHT": {
+              "support": 173,
+              "precision": 0.7112068965517241,
+              "recall": 0.953757225433526,
+              "f1": 0.8148148148148148
+            }
+          },
+          "false_turns": 71,
+          "missed_turns": 39,
+          "opposite_turns": 10
+        },
+        "Sweet Sweet Canyon": {
+          "n": 688,
+          "correct": 537,
+          "accuracy": 0.7805232558139535,
+          "macro_f1": 0.7667867295885576,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              93,
+              36,
+              8
+            ],
+            [
+              18,
+              304,
+              41
+            ],
+            [
+              1,
+              47,
+              140
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 137,
+              "precision": 0.8303571428571429,
+              "recall": 0.6788321167883211,
+              "f1": 0.7469879518072289
+            },
+            "STRAIGHT": {
+              "support": 363,
+              "precision": 0.7855297157622739,
+              "recall": 0.837465564738292,
+              "f1": 0.8106666666666666
+            },
+            "RIGHT": {
+              "support": 188,
+              "precision": 0.7407407407407407,
+              "recall": 0.7446808510638298,
+              "f1": 0.7427055702917772
+            }
+          },
+          "false_turns": 59,
+          "missed_turns": 83,
+          "opposite_turns": 9
+        },
+        "Thwomp Ruins": {
+          "n": 706,
+          "correct": 528,
+          "accuracy": 0.7478753541076487,
+          "macro_f1": 0.647576400714548,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              141,
+              61,
+              4
+            ],
+            [
+              37,
+              360,
+              30
+            ],
+            [
+              0,
+              46,
+              27
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 206,
+              "precision": 0.7921348314606742,
+              "recall": 0.6844660194174758,
+              "f1": 0.734375
+            },
+            "STRAIGHT": {
+              "support": 427,
+              "precision": 0.7708779443254818,
+              "recall": 0.8430913348946136,
+              "f1": 0.8053691275167785
+            },
+            "RIGHT": {
+              "support": 73,
+              "precision": 0.4426229508196721,
+              "recall": 0.3698630136986301,
+              "f1": 0.40298507462686567
+            }
+          },
+          "false_turns": 67,
+          "missed_turns": 107,
+          "opposite_turns": 4
+        },
+        "Water Park": {
+          "n": 634,
+          "correct": 501,
+          "accuracy": 0.7902208201892744,
+          "macro_f1": 0.7784541748064089,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              120,
+              33,
+              0
+            ],
+            [
+              27,
+              284,
+              22
+            ],
+            [
+              1,
+              50,
+              97
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 153,
+              "precision": 0.8108108108108109,
+              "recall": 0.7843137254901961,
+              "f1": 0.7973421926910299
+            },
+            "STRAIGHT": {
+              "support": 333,
+              "precision": 0.773841961852861,
+              "recall": 0.8528528528528528,
+              "f1": 0.8114285714285714
+            },
+            "RIGHT": {
+              "support": 148,
+              "precision": 0.8151260504201681,
+              "recall": 0.6554054054054054,
+              "f1": 0.7265917602996255
+            }
+          },
+          "false_turns": 49,
+          "missed_turns": 83,
+          "opposite_turns": 1
+        }
+      }
+    }
+  },
+  "test": {
+    "always_straight": {
+      "global": {
+        "n": 6178,
+        "correct": 3157,
+        "accuracy": 0.5110067983166073,
+        "macro_f1": 0.22545973933226207,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            0,
+            1071,
+            0
+          ],
+          [
+            0,
+            3157,
+            0
+          ],
+          [
+            0,
+            1950,
+            0
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 1071,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "STRAIGHT": {
+            "support": 3157,
+            "precision": 0.5110067983166073,
+            "recall": 1.0,
+            "f1": 0.6763792179967862
+          },
+          "RIGHT": {
+            "support": 1950,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "false_turns": 0,
+        "missed_turns": 3021,
+        "opposite_turns": 0
+      },
+      "by_circuit": {
+        "Dragon Driftway": {
+          "n": 1390,
+          "correct": 722,
+          "accuracy": 0.5194244604316547,
+          "macro_f1": 0.22790404040404041,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              212,
+              0
+            ],
+            [
+              0,
+              722,
+              0
+            ],
+            [
+              0,
+              456,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 212,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 722,
+              "precision": 0.5194244604316547,
+              "recall": 1.0,
+              "f1": 0.6837121212121212
+            },
+            "RIGHT": {
+              "support": 456,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 668,
+          "opposite_turns": 0
+        },
+        "Excitebike Arena": {
+          "n": 701,
+          "correct": 539,
+          "accuracy": 0.7689015691868759,
+          "macro_f1": 0.28978494623655915,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              16,
+              0
+            ],
+            [
+              0,
+              539,
+              0
+            ],
+            [
+              0,
+              146,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 16,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 539,
+              "precision": 0.7689015691868759,
+              "recall": 1.0,
+              "f1": 0.8693548387096774
+            },
+            "RIGHT": {
+              "support": 146,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 162,
+          "opposite_turns": 0
+        },
+        "GCN Sherbet Land": {
+          "n": 639,
+          "correct": 327,
+          "accuracy": 0.5117370892018779,
+          "macro_f1": 0.22567287784679088,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              91,
+              0
+            ],
+            [
+              0,
+              327,
+              0
+            ],
+            [
+              0,
+              221,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 91,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 327,
+              "precision": 0.5117370892018779,
+              "recall": 1.0,
+              "f1": 0.6770186335403726
+            },
+            "RIGHT": {
+              "support": 221,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 312,
+          "opposite_turns": 0
+        },
+        "GCN Yoshi Circuit": {
+          "n": 1456,
+          "correct": 460,
+          "accuracy": 0.3159340659340659,
+          "macro_f1": 0.16005567153792624,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              382,
+              0
+            ],
+            [
+              0,
+              460,
+              0
+            ],
+            [
+              0,
+              614,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 382,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 460,
+              "precision": 0.3159340659340659,
+              "recall": 1.0,
+              "f1": 0.4801670146137787
+            },
+            "RIGHT": {
+              "support": 614,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 996,
+          "opposite_turns": 0
+        },
+        "Hyrule Circuit": {
+          "n": 633,
+          "correct": 316,
+          "accuracy": 0.49921011058451814,
+          "macro_f1": 0.22198805760449594,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              162,
+              0
+            ],
+            [
+              0,
+              316,
+              0
+            ],
+            [
+              0,
+              155,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 162,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 316,
+              "precision": 0.49921011058451814,
+              "recall": 1.0,
+              "f1": 0.6659641728134879
+            },
+            "RIGHT": {
+              "support": 155,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 317,
+          "opposite_turns": 0
+        },
+        "Mute City": {
+          "n": 1359,
+          "correct": 793,
+          "accuracy": 0.5835172921265637,
+          "macro_f1": 0.2456629491945477,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              208,
+              0
+            ],
+            [
+              0,
+              793,
+              0
+            ],
+            [
+              0,
+              358,
+              0
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 208,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 793,
+              "precision": 0.5835172921265637,
+              "recall": 1.0,
+              "f1": 0.7369888475836431
+            },
+            "RIGHT": {
+              "support": 358,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "false_turns": 0,
+          "missed_turns": 566,
+          "opposite_turns": 0
+        }
+      }
+    },
+    "resnet18_hard": {
+      "global": {
+        "n": 6178,
+        "correct": 4046,
+        "accuracy": 0.6549044998381354,
+        "macro_f1": 0.6207209729529782,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            612,
+            275,
+            184
+          ],
+          [
+            460,
+            2297,
+            400
+          ],
+          [
+            239,
+            574,
+            1137
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 1071,
+            "precision": 0.4668192219679634,
+            "recall": 0.5714285714285714,
+            "f1": 0.5138539042821159
+          },
+          "STRAIGHT": {
+            "support": 3157,
+            "precision": 0.7301335028607756,
+            "recall": 0.7275894836870447,
+            "f1": 0.7288592733618912
+          },
+          "RIGHT": {
+            "support": 1950,
+            "precision": 0.6606624055781523,
+            "recall": 0.583076923076923,
+            "f1": 0.6194497412149278
+          }
+        },
+        "false_turns": 860,
+        "missed_turns": 849,
+        "opposite_turns": 423
+      },
+      "by_circuit": {
+        "Dragon Driftway": {
+          "n": 1390,
+          "correct": 900,
+          "accuracy": 0.6474820143884892,
+          "macro_f1": 0.5881363748411027,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              109,
+              53,
+              50
+            ],
+            [
+              63,
+              563,
+              96
+            ],
+            [
+              109,
+              119,
+              228
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 212,
+              "precision": 0.3879003558718861,
+              "recall": 0.5141509433962265,
+              "f1": 0.4421906693711968
+            },
+            "STRAIGHT": {
+              "support": 722,
+              "precision": 0.7659863945578231,
+              "recall": 0.7797783933518005,
+              "f1": 0.7728208647906658
+            },
+            "RIGHT": {
+              "support": 456,
+              "precision": 0.6096256684491979,
+              "recall": 0.5,
+              "f1": 0.5493975903614458
+            }
+          },
+          "false_turns": 159,
+          "missed_turns": 172,
+          "opposite_turns": 159
+        },
+        "Excitebike Arena": {
+          "n": 701,
+          "correct": 572,
+          "accuracy": 0.8159771754636234,
+          "macro_f1": 0.5207270366764037,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              13,
+              3
+            ],
+            [
+              4,
+              453,
+              82
+            ],
+            [
+              5,
+              22,
+              119
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 16,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 539,
+              "precision": 0.9282786885245902,
+              "recall": 0.8404452690166976,
+              "f1": 0.8821811100292113
+            },
+            "RIGHT": {
+              "support": 146,
+              "precision": 0.5833333333333334,
+              "recall": 0.815068493150685,
+              "f1": 0.68
+            }
+          },
+          "false_turns": 86,
+          "missed_turns": 35,
+          "opposite_turns": 8
+        },
+        "GCN Sherbet Land": {
+          "n": 639,
+          "correct": 454,
+          "accuracy": 0.7104851330203443,
+          "macro_f1": 0.6928643820954808,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              70,
+              20,
+              1
+            ],
+            [
+              32,
+              276,
+              19
+            ],
+            [
+              6,
+              107,
+              108
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 91,
+              "precision": 0.6481481481481481,
+              "recall": 0.7692307692307693,
+              "f1": 0.7035175879396985
+            },
+            "STRAIGHT": {
+              "support": 327,
+              "precision": 0.684863523573201,
+              "recall": 0.8440366972477065,
+              "f1": 0.7561643835616438
+            },
+            "RIGHT": {
+              "support": 221,
+              "precision": 0.84375,
+              "recall": 0.48868778280542985,
+              "f1": 0.6189111747851003
+            }
+          },
+          "false_turns": 51,
+          "missed_turns": 127,
+          "opposite_turns": 7
+        },
+        "GCN Yoshi Circuit": {
+          "n": 1456,
+          "correct": 873,
+          "accuracy": 0.5995879120879121,
+          "macro_f1": 0.5954297480941361,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              248,
+              76,
+              58
+            ],
+            [
+              158,
+              248,
+              54
+            ],
+            [
+              50,
+              187,
+              377
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 382,
+              "precision": 0.543859649122807,
+              "recall": 0.6492146596858639,
+              "f1": 0.5918854415274463
+            },
+            "STRAIGHT": {
+              "support": 460,
+              "precision": 0.48532289628180036,
+              "recall": 0.5391304347826087,
+              "f1": 0.5108135942327497
+            },
+            "RIGHT": {
+              "support": 614,
+              "precision": 0.7709611451942741,
+              "recall": 0.6140065146579805,
+              "f1": 0.6835902085222122
+            }
+          },
+          "false_turns": 212,
+          "missed_turns": 263,
+          "opposite_turns": 108
+        },
+        "Hyrule Circuit": {
+          "n": 633,
+          "correct": 453,
+          "accuracy": 0.7156398104265402,
+          "macro_f1": 0.686951454037693,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              71,
+              61,
+              30
+            ],
+            [
+              14,
+              247,
+              55
+            ],
+            [
+              1,
+              19,
+              135
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 162,
+              "precision": 0.8255813953488372,
+              "recall": 0.4382716049382716,
+              "f1": 0.5725806451612904
+            },
+            "STRAIGHT": {
+              "support": 316,
+              "precision": 0.7553516819571865,
+              "recall": 0.7816455696202531,
+              "f1": 0.7682737169517885
+            },
+            "RIGHT": {
+              "support": 155,
+              "precision": 0.6136363636363636,
+              "recall": 0.8709677419354839,
+              "f1": 0.72
+            }
+          },
+          "false_turns": 69,
+          "missed_turns": 80,
+          "opposite_turns": 31
+        },
+        "Mute City": {
+          "n": 1359,
+          "correct": 794,
+          "accuracy": 0.5842531272994849,
+          "macro_f1": 0.5324519999731957,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              114,
+              52,
+              42
+            ],
+            [
+              189,
+              510,
+              94
+            ],
+            [
+              68,
+              120,
+              170
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 208,
+              "precision": 0.30727762803234504,
+              "recall": 0.5480769230769231,
+              "f1": 0.39378238341968913
+            },
+            "STRAIGHT": {
+              "support": 793,
+              "precision": 0.7478005865102639,
+              "recall": 0.6431273644388399,
+              "f1": 0.6915254237288135
+            },
+            "RIGHT": {
+              "support": 358,
+              "precision": 0.5555555555555556,
+              "recall": 0.4748603351955307,
+              "f1": 0.5120481927710844
+            }
+          },
+          "false_turns": 283,
+          "missed_turns": 172,
+          "opposite_turns": 110
+        }
+      }
+    },
+    "resnet18_soft3": {
+      "global": {
+        "n": 6178,
+        "correct": 4130,
+        "accuracy": 0.6685011330527679,
+        "macro_f1": 0.61726306767969,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            530,
+            435,
+            106
+          ],
+          [
+            274,
+            2633,
+            250
+          ],
+          [
+            210,
+            773,
+            967
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 1071,
+            "precision": 0.5226824457593688,
+            "recall": 0.49486461251167135,
+            "f1": 0.5083932853717026
+          },
+          "STRAIGHT": {
+            "support": 3157,
+            "precision": 0.6854985680812289,
+            "recall": 0.8340196388976877,
+            "f1": 0.7525007144898542
+          },
+          "RIGHT": {
+            "support": 1950,
+            "precision": 0.7309145880574452,
+            "recall": 0.4958974358974359,
+            "f1": 0.590895203177513
+          }
+        },
+        "false_turns": 524,
+        "missed_turns": 1208,
+        "opposite_turns": 316
+      },
+      "by_circuit": {
+        "Dragon Driftway": {
+          "n": 1390,
+          "correct": 960,
+          "accuracy": 0.6906474820143885,
+          "macro_f1": 0.6142669407723536,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              97,
+              88,
+              27
+            ],
+            [
+              29,
+              650,
+              43
+            ],
+            [
+              78,
+              165,
+              213
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 212,
+              "precision": 0.47549019607843135,
+              "recall": 0.45754716981132076,
+              "f1": 0.46634615384615385
+            },
+            "STRAIGHT": {
+              "support": 722,
+              "precision": 0.7198228128460686,
+              "recall": 0.9002770083102493,
+              "f1": 0.8
+            },
+            "RIGHT": {
+              "support": 456,
+              "precision": 0.7526501766784452,
+              "recall": 0.46710526315789475,
+              "f1": 0.5764546684709067
+            }
+          },
+          "false_turns": 72,
+          "missed_turns": 253,
+          "opposite_turns": 105
+        },
+        "Excitebike Arena": {
+          "n": 701,
+          "correct": 540,
+          "accuracy": 0.7703281027104137,
+          "macro_f1": 0.483750046856843,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              11,
+              5
+            ],
+            [
+              21,
+              450,
+              68
+            ],
+            [
+              20,
+              36,
+              90
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 16,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 539,
+              "precision": 0.9054325955734407,
+              "recall": 0.8348794063079777,
+              "f1": 0.8687258687258688
+            },
+            "RIGHT": {
+              "support": 146,
+              "precision": 0.5521472392638037,
+              "recall": 0.6164383561643836,
+              "f1": 0.5825242718446602
+            }
+          },
+          "false_turns": 89,
+          "missed_turns": 47,
+          "opposite_turns": 25
+        },
+        "GCN Sherbet Land": {
+          "n": 639,
+          "correct": 406,
+          "accuracy": 0.6353677621283255,
+          "macro_f1": 0.5809030413846986,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              54,
+              37,
+              0
+            ],
+            [
+              22,
+              298,
+              7
+            ],
+            [
+              2,
+              165,
+              54
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 91,
+              "precision": 0.6923076923076923,
+              "recall": 0.5934065934065934,
+              "f1": 0.6390532544378699
+            },
+            "STRAIGHT": {
+              "support": 327,
+              "precision": 0.596,
+              "recall": 0.9113149847094801,
+              "f1": 0.720677146311971
+            },
+            "RIGHT": {
+              "support": 221,
+              "precision": 0.8852459016393442,
+              "recall": 0.24434389140271492,
+              "f1": 0.3829787234042553
+            }
+          },
+          "false_turns": 29,
+          "missed_turns": 202,
+          "opposite_turns": 2
+        },
+        "GCN Yoshi Circuit": {
+          "n": 1456,
+          "correct": 861,
+          "accuracy": 0.5913461538461539,
+          "macro_f1": 0.5913004684896337,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              229,
+              126,
+              27
+            ],
+            [
+              126,
+              293,
+              41
+            ],
+            [
+              62,
+              213,
+              339
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 382,
+              "precision": 0.5491606714628298,
+              "recall": 0.599476439790576,
+              "f1": 0.5732165206508135
+            },
+            "STRAIGHT": {
+              "support": 460,
+              "precision": 0.46360759493670883,
+              "recall": 0.6369565217391304,
+              "f1": 0.5366300366300366
+            },
+            "RIGHT": {
+              "support": 614,
+              "precision": 0.8329238329238329,
+              "recall": 0.5521172638436482,
+              "f1": 0.6640548481880509
+            }
+          },
+          "false_turns": 167,
+          "missed_turns": 339,
+          "opposite_turns": 89
+        },
+        "Hyrule Circuit": {
+          "n": 633,
+          "correct": 452,
+          "accuracy": 0.7140600315955766,
+          "macro_f1": 0.6955820728149193,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              82,
+              62,
+              18
+            ],
+            [
+              22,
+              243,
+              51
+            ],
+            [
+              2,
+              26,
+              127
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 162,
+              "precision": 0.7735849056603774,
+              "recall": 0.5061728395061729,
+              "f1": 0.6119402985074627
+            },
+            "STRAIGHT": {
+              "support": 316,
+              "precision": 0.7341389728096677,
+              "recall": 0.7689873417721519,
+              "f1": 0.7511591962905718
+            },
+            "RIGHT": {
+              "support": 155,
+              "precision": 0.6479591836734694,
+              "recall": 0.8193548387096774,
+              "f1": 0.7236467236467237
+            }
+          },
+          "false_turns": 73,
+          "missed_turns": 88,
+          "opposite_turns": 20
+        },
+        "Mute City": {
+          "n": 1359,
+          "correct": 911,
+          "accuracy": 0.6703458425312729,
+          "macro_f1": 0.5518216466291075,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              68,
+              111,
+              29
+            ],
+            [
+              54,
+              699,
+              40
+            ],
+            [
+              46,
+              168,
+              144
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 208,
+              "precision": 0.40476190476190477,
+              "recall": 0.3269230769230769,
+              "f1": 0.3617021276595745
+            },
+            "STRAIGHT": {
+              "support": 793,
+              "precision": 0.7147239263803681,
+              "recall": 0.8814627994955864,
+              "f1": 0.7893845285149633
+            },
+            "RIGHT": {
+              "support": 358,
+              "precision": 0.676056338028169,
+              "recall": 0.4022346368715084,
+              "f1": 0.5043782837127846
+            }
+          },
+          "false_turns": 94,
+          "missed_turns": 279,
+          "opposite_turns": 75
+        }
+      }
+    },
+    "resnet18_mirror": {
+      "global": {
+        "n": 6178,
+        "correct": 4482,
+        "accuracy": 0.7254775008093234,
+        "macro_f1": 0.6806159887453759,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            532,
+            415,
+            124
+          ],
+          [
+            173,
+            2708,
+            276
+          ],
+          [
+            117,
+            591,
+            1242
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 1071,
+            "precision": 0.6472019464720195,
+            "recall": 0.49673202614379086,
+            "f1": 0.5620707871104068
+          },
+          "STRAIGHT": {
+            "support": 3157,
+            "precision": 0.7291330102315563,
+            "recall": 0.8577763699714919,
+            "f1": 0.7882404307960995
+          },
+          "RIGHT": {
+            "support": 1950,
+            "precision": 0.756394640682095,
+            "recall": 0.6369230769230769,
+            "f1": 0.6915367483296214
+          }
+        },
+        "false_turns": 449,
+        "missed_turns": 1006,
+        "opposite_turns": 241
+      },
+      "by_circuit": {
+        "Dragon Driftway": {
+          "n": 1390,
+          "correct": 968,
+          "accuracy": 0.6964028776978417,
+          "macro_f1": 0.6295094832216138,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              103,
+              89,
+              20
+            ],
+            [
+              16,
+              661,
+              45
+            ],
+            [
+              55,
+              197,
+              204
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 212,
+              "precision": 0.5919540229885057,
+              "recall": 0.4858490566037736,
+              "f1": 0.533678756476684
+            },
+            "STRAIGHT": {
+              "support": 722,
+              "precision": 0.6979936642027456,
+              "recall": 0.9155124653739612,
+              "f1": 0.7920910724985021
+            },
+            "RIGHT": {
+              "support": 456,
+              "precision": 0.758364312267658,
+              "recall": 0.4473684210526316,
+              "f1": 0.5627586206896552
+            }
+          },
+          "false_turns": 61,
+          "missed_turns": 286,
+          "opposite_turns": 75
+        },
+        "Excitebike Arena": {
+          "n": 701,
+          "correct": 589,
+          "accuracy": 0.8402282453637661,
+          "macro_f1": 0.5435978089102455,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              16,
+              0
+            ],
+            [
+              13,
+              484,
+              42
+            ],
+            [
+              21,
+              20,
+              105
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 16,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 539,
+              "precision": 0.9307692307692308,
+              "recall": 0.8979591836734694,
+              "f1": 0.9140698772426817
+            },
+            "RIGHT": {
+              "support": 146,
+              "precision": 0.7142857142857143,
+              "recall": 0.7191780821917808,
+              "f1": 0.7167235494880546
+            }
+          },
+          "false_turns": 55,
+          "missed_turns": 36,
+          "opposite_turns": 21
+        },
+        "GCN Sherbet Land": {
+          "n": 639,
+          "correct": 476,
+          "accuracy": 0.7449139280125195,
+          "macro_f1": 0.7155078647925034,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              49,
+              38,
+              4
+            ],
+            [
+              7,
+              294,
+              26
+            ],
+            [
+              0,
+              88,
+              133
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 91,
+              "precision": 0.875,
+              "recall": 0.5384615384615384,
+              "f1": 0.6666666666666666
+            },
+            "STRAIGHT": {
+              "support": 327,
+              "precision": 0.7,
+              "recall": 0.8990825688073395,
+              "f1": 0.7871485943775101
+            },
+            "RIGHT": {
+              "support": 221,
+              "precision": 0.8159509202453987,
+              "recall": 0.6018099547511312,
+              "f1": 0.6927083333333334
+            }
+          },
+          "false_turns": 33,
+          "missed_turns": 126,
+          "opposite_turns": 4
+        },
+        "GCN Yoshi Circuit": {
+          "n": 1456,
+          "correct": 996,
+          "accuracy": 0.6840659340659341,
+          "macro_f1": 0.6714910610560308,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              232,
+              128,
+              22
+            ],
+            [
+              91,
+              285,
+              84
+            ],
+            [
+              25,
+              110,
+              479
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 382,
+              "precision": 0.6666666666666666,
+              "recall": 0.6073298429319371,
+              "f1": 0.6356164383561644
+            },
+            "STRAIGHT": {
+              "support": 460,
+              "precision": 0.5449330783938815,
+              "recall": 0.6195652173913043,
+              "f1": 0.5798575788402849
+            },
+            "RIGHT": {
+              "support": 614,
+              "precision": 0.8188034188034188,
+              "recall": 0.7801302931596091,
+              "f1": 0.798999165971643
+            }
+          },
+          "false_turns": 175,
+          "missed_turns": 238,
+          "opposite_turns": 47
+        },
+        "Hyrule Circuit": {
+          "n": 633,
+          "correct": 477,
+          "accuracy": 0.7535545023696683,
+          "macro_f1": 0.7149270386429549,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              69,
+              66,
+              27
+            ],
+            [
+              15,
+              279,
+              22
+            ],
+            [
+              3,
+              23,
+              129
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 162,
+              "precision": 0.7931034482758621,
+              "recall": 0.42592592592592593,
+              "f1": 0.5542168674698795
+            },
+            "STRAIGHT": {
+              "support": 316,
+              "precision": 0.7581521739130435,
+              "recall": 0.8829113924050633,
+              "f1": 0.8157894736842105
+            },
+            "RIGHT": {
+              "support": 155,
+              "precision": 0.7247191011235955,
+              "recall": 0.832258064516129,
+              "f1": 0.7747747747747747
+            }
+          },
+          "false_turns": 37,
+          "missed_turns": 89,
+          "opposite_turns": 30
+        },
+        "Mute City": {
+          "n": 1359,
+          "correct": 976,
+          "accuracy": 0.7181751287711553,
+          "macro_f1": 0.625476101684138,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              79,
+              78,
+              51
+            ],
+            [
+              31,
+              705,
+              57
+            ],
+            [
+              13,
+              153,
+              192
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 208,
+              "precision": 0.6422764227642277,
+              "recall": 0.3798076923076923,
+              "f1": 0.4773413897280967
+            },
+            "STRAIGHT": {
+              "support": 793,
+              "precision": 0.7532051282051282,
+              "recall": 0.8890290037831021,
+              "f1": 0.8155002891844997
+            },
+            "RIGHT": {
+              "support": 358,
+              "precision": 0.64,
+              "recall": 0.5363128491620112,
+              "f1": 0.5835866261398176
+            }
+          },
+          "false_turns": 88,
+          "missed_turns": 231,
+          "opposite_turns": 64
+        }
+      }
+    },
+    "ft3_43_mirror": {
+      "global": {
+        "n": 6178,
+        "correct": 4809,
+        "accuracy": 0.7784072515377145,
+        "macro_f1": 0.7442669464920076,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            633,
+            313,
+            125
+          ],
+          [
+            197,
+            2721,
+            239
+          ],
+          [
+            91,
+            404,
+            1455
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 1071,
+            "precision": 0.6872964169381107,
+            "recall": 0.5910364145658263,
+            "f1": 0.6355421686746988
+          },
+          "STRAIGHT": {
+            "support": 3157,
+            "precision": 0.7914485165794066,
+            "recall": 0.861894203357618,
+            "f1": 0.8251705837755876
+          },
+          "RIGHT": {
+            "support": 1950,
+            "precision": 0.799890049477735,
+            "recall": 0.7461538461538462,
+            "f1": 0.7720880870257363
+          }
+        },
+        "false_turns": 436,
+        "missed_turns": 717,
+        "opposite_turns": 216
+      },
+      "by_circuit": {
+        "Dragon Driftway": {
+          "n": 1390,
+          "correct": 1076,
+          "accuracy": 0.7741007194244605,
+          "macro_f1": 0.7267312741207625,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              130,
+              49,
+              33
+            ],
+            [
+              20,
+              644,
+              58
+            ],
+            [
+              61,
+              93,
+              302
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 212,
+              "precision": 0.6161137440758294,
+              "recall": 0.6132075471698113,
+              "f1": 0.6146572104018913
+            },
+            "STRAIGHT": {
+              "support": 722,
+              "precision": 0.8193384223918575,
+              "recall": 0.8919667590027701,
+              "f1": 0.8541114058355438
+            },
+            "RIGHT": {
+              "support": 456,
+              "precision": 0.7684478371501272,
+              "recall": 0.6622807017543859,
+              "f1": 0.7114252061248527
+            }
+          },
+          "false_turns": 78,
+          "missed_turns": 142,
+          "opposite_turns": 94
+        },
+        "Excitebike Arena": {
+          "n": 701,
+          "correct": 632,
+          "accuracy": 0.9015691868758916,
+          "macro_f1": 0.5887884138407439,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              16,
+              0
+            ],
+            [
+              0,
+              502,
+              37
+            ],
+            [
+              0,
+              16,
+              130
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 16,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 539,
+              "precision": 0.9400749063670412,
+              "recall": 0.9313543599257885,
+              "f1": 0.9356943150046598
+            },
+            "RIGHT": {
+              "support": 146,
+              "precision": 0.7784431137724551,
+              "recall": 0.8904109589041096,
+              "f1": 0.8306709265175719
+            }
+          },
+          "false_turns": 37,
+          "missed_turns": 32,
+          "opposite_turns": 0
+        },
+        "GCN Sherbet Land": {
+          "n": 639,
+          "correct": 468,
+          "accuracy": 0.7323943661971831,
+          "macro_f1": 0.6586565109467837,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              30,
+              61,
+              0
+            ],
+            [
+              14,
+              283,
+              30
+            ],
+            [
+              0,
+              66,
+              155
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 91,
+              "precision": 0.6818181818181818,
+              "recall": 0.32967032967032966,
+              "f1": 0.4444444444444444
+            },
+            "STRAIGHT": {
+              "support": 327,
+              "precision": 0.6902439024390243,
+              "recall": 0.8654434250764526,
+              "f1": 0.76797829036635
+            },
+            "RIGHT": {
+              "support": 221,
+              "precision": 0.8378378378378378,
+              "recall": 0.7013574660633484,
+              "f1": 0.7635467980295566
+            }
+          },
+          "false_turns": 44,
+          "missed_turns": 127,
+          "opposite_turns": 0
+        },
+        "GCN Yoshi Circuit": {
+          "n": 1456,
+          "correct": 1075,
+          "accuracy": 0.7383241758241759,
+          "macro_f1": 0.7297208817324248,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              286,
+              94,
+              2
+            ],
+            [
+              110,
+              297,
+              53
+            ],
+            [
+              14,
+              108,
+              492
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 382,
+              "precision": 0.697560975609756,
+              "recall": 0.7486910994764397,
+              "f1": 0.7222222222222222
+            },
+            "STRAIGHT": {
+              "support": 460,
+              "precision": 0.5951903807615231,
+              "recall": 0.6456521739130435,
+              "f1": 0.6193952033368092
+            },
+            "RIGHT": {
+              "support": 614,
+              "precision": 0.8994515539305301,
+              "recall": 0.8013029315960912,
+              "f1": 0.8475452196382429
+            }
+          },
+          "false_turns": 163,
+          "missed_turns": 202,
+          "opposite_turns": 16
+        },
+        "Hyrule Circuit": {
+          "n": 633,
+          "correct": 504,
+          "accuracy": 0.7962085308056872,
+          "macro_f1": 0.7712047309340909,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              82,
+              65,
+              15
+            ],
+            [
+              8,
+              284,
+              24
+            ],
+            [
+              1,
+              16,
+              138
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 162,
+              "precision": 0.9010989010989011,
+              "recall": 0.5061728395061729,
+              "f1": 0.6482213438735178
+            },
+            "STRAIGHT": {
+              "support": 316,
+              "precision": 0.7780821917808219,
+              "recall": 0.8987341772151899,
+              "f1": 0.8340675477239354
+            },
+            "RIGHT": {
+              "support": 155,
+              "precision": 0.7796610169491526,
+              "recall": 0.8903225806451613,
+              "f1": 0.8313253012048193
+            }
+          },
+          "false_turns": 32,
+          "missed_turns": 81,
+          "opposite_turns": 16
+        },
+        "Mute City": {
+          "n": 1359,
+          "correct": 1054,
+          "accuracy": 0.775570272259014,
+          "macro_f1": 0.7013270840244149,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              105,
+              28,
+              75
+            ],
+            [
+              45,
+              711,
+              37
+            ],
+            [
+              15,
+              105,
+              238
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 208,
+              "precision": 0.6363636363636364,
+              "recall": 0.5048076923076923,
+              "f1": 0.5630026809651475
+            },
+            "STRAIGHT": {
+              "support": 793,
+              "precision": 0.8424170616113744,
+              "recall": 0.8965952080706179,
+              "f1": 0.868662186927306
+            },
+            "RIGHT": {
+              "support": 358,
+              "precision": 0.68,
+              "recall": 0.664804469273743,
+              "f1": 0.672316384180791
+            }
+          },
+          "false_turns": 82,
+          "missed_turns": 133,
+          "opposite_turns": 90
+        }
+      }
+    },
+    "dino_no_mirror": {
+      "global": {
+        "n": 6178,
+        "correct": 4770,
+        "accuracy": 0.772094528973778,
+        "macro_f1": 0.7392030961770915,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            675,
+            257,
+            139
+          ],
+          [
+            268,
+            2633,
+            256
+          ],
+          [
+            144,
+            344,
+            1462
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 1071,
+            "precision": 0.6209751609935602,
+            "recall": 0.6302521008403361,
+            "f1": 0.6255792400370713
+          },
+          "STRAIGHT": {
+            "support": 3157,
+            "precision": 0.8141620284477428,
+            "recall": 0.8340196388976877,
+            "f1": 0.8239712095133782
+          },
+          "RIGHT": {
+            "support": 1950,
+            "precision": 0.7872913301023156,
+            "recall": 0.7497435897435898,
+            "f1": 0.7680588389808248
+          }
+        },
+        "false_turns": 524,
+        "missed_turns": 601,
+        "opposite_turns": 283
+      },
+      "by_circuit": {
+        "Dragon Driftway": {
+          "n": 1390,
+          "correct": 1050,
+          "accuracy": 0.7553956834532374,
+          "macro_f1": 0.7044615323192399,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              138,
+              44,
+              30
+            ],
+            [
+              56,
+              618,
+              48
+            ],
+            [
+              94,
+              68,
+              294
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 212,
+              "precision": 0.4791666666666667,
+              "recall": 0.6509433962264151,
+              "f1": 0.552
+            },
+            "STRAIGHT": {
+              "support": 722,
+              "precision": 0.8465753424657534,
+              "recall": 0.8559556786703602,
+              "f1": 0.8512396694214877
+            },
+            "RIGHT": {
+              "support": 456,
+              "precision": 0.7903225806451613,
+              "recall": 0.6447368421052632,
+              "f1": 0.7101449275362319
+            }
+          },
+          "false_turns": 104,
+          "missed_turns": 112,
+          "opposite_turns": 124
+        },
+        "Excitebike Arena": {
+          "n": 701,
+          "correct": 636,
+          "accuracy": 0.9072753209700428,
+          "macro_f1": 0.593334819143339,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              16,
+              0
+            ],
+            [
+              0,
+              509,
+              30
+            ],
+            [
+              2,
+              17,
+              127
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 16,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 539,
+              "precision": 0.9391143911439115,
+              "recall": 0.9443413729128015,
+              "f1": 0.9417206290471786
+            },
+            "RIGHT": {
+              "support": 146,
+              "precision": 0.8089171974522293,
+              "recall": 0.8698630136986302,
+              "f1": 0.8382838283828383
+            }
+          },
+          "false_turns": 30,
+          "missed_turns": 33,
+          "opposite_turns": 2
+        },
+        "GCN Sherbet Land": {
+          "n": 639,
+          "correct": 482,
+          "accuracy": 0.7543035993740219,
+          "macro_f1": 0.7093938487781091,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              43,
+              41,
+              7
+            ],
+            [
+              16,
+              261,
+              50
+            ],
+            [
+              1,
+              42,
+              178
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 91,
+              "precision": 0.7166666666666667,
+              "recall": 0.4725274725274725,
+              "f1": 0.5695364238410596
+            },
+            "STRAIGHT": {
+              "support": 327,
+              "precision": 0.7587209302325582,
+              "recall": 0.7981651376146789,
+              "f1": 0.7779433681073026
+            },
+            "RIGHT": {
+              "support": 221,
+              "precision": 0.7574468085106383,
+              "recall": 0.8054298642533937,
+              "f1": 0.7807017543859649
+            }
+          },
+          "false_turns": 66,
+          "missed_turns": 83,
+          "opposite_turns": 8
+        },
+        "GCN Yoshi Circuit": {
+          "n": 1456,
+          "correct": 1073,
+          "accuracy": 0.7369505494505495,
+          "macro_f1": 0.7270803100695206,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              296,
+              76,
+              10
+            ],
+            [
+              131,
+              288,
+              41
+            ],
+            [
+              22,
+              103,
+              489
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 382,
+              "precision": 0.6592427616926503,
+              "recall": 0.774869109947644,
+              "f1": 0.7123947051744886
+            },
+            "STRAIGHT": {
+              "support": 460,
+              "precision": 0.6167023554603854,
+              "recall": 0.6260869565217392,
+              "f1": 0.6213592233009708
+            },
+            "RIGHT": {
+              "support": 614,
+              "precision": 0.9055555555555556,
+              "recall": 0.7964169381107492,
+              "f1": 0.8474870017331022
+            }
+          },
+          "false_turns": 172,
+          "missed_turns": 179,
+          "opposite_turns": 32
+        },
+        "Hyrule Circuit": {
+          "n": 633,
+          "correct": 500,
+          "accuracy": 0.7898894154818326,
+          "macro_f1": 0.7789886717145037,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              99,
+              51,
+              12
+            ],
+            [
+              12,
+              256,
+              48
+            ],
+            [
+              2,
+              8,
+              145
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 162,
+              "precision": 0.8761061946902655,
+              "recall": 0.6111111111111112,
+              "f1": 0.72
+            },
+            "STRAIGHT": {
+              "support": 316,
+              "precision": 0.8126984126984127,
+              "recall": 0.810126582278481,
+              "f1": 0.8114104595879557
+            },
+            "RIGHT": {
+              "support": 155,
+              "precision": 0.7073170731707317,
+              "recall": 0.9354838709677419,
+              "f1": 0.8055555555555556
+            }
+          },
+          "false_turns": 60,
+          "missed_turns": 59,
+          "opposite_turns": 14
+        },
+        "Mute City": {
+          "n": 1359,
+          "correct": 1029,
+          "accuracy": 0.7571743929359823,
+          "macro_f1": 0.6754490659308435,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              99,
+              29,
+              80
+            ],
+            [
+              53,
+              701,
+              39
+            ],
+            [
+              23,
+              106,
+              229
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 208,
+              "precision": 0.5657142857142857,
+              "recall": 0.47596153846153844,
+              "f1": 0.5169712793733682
+            },
+            "STRAIGHT": {
+              "support": 793,
+              "precision": 0.8385167464114832,
+              "recall": 0.8839848675914249,
+              "f1": 0.8606507059545734
+            },
+            "RIGHT": {
+              "support": 358,
+              "precision": 0.6580459770114943,
+              "recall": 0.6396648044692738,
+              "f1": 0.6487252124645893
+            }
+          },
+          "false_turns": 92,
+          "missed_turns": 135,
+          "opposite_turns": 103
+        }
+      }
+    },
+    "d3": {
+      "global": {
+        "n": 6178,
+        "correct": 4857,
+        "accuracy": 0.7861767562317902,
+        "macro_f1": 0.7549183325864979,
+        "class_order": [
+          "LEFT",
+          "STRAIGHT",
+          "RIGHT"
+        ],
+        "confusion": [
+          [
+            661,
+            285,
+            125
+          ],
+          [
+            212,
+            2691,
+            254
+          ],
+          [
+            89,
+            356,
+            1505
+          ]
+        ],
+        "per_class": {
+          "LEFT": {
+            "support": 1071,
+            "precision": 0.6871101871101871,
+            "recall": 0.6171802054154996,
+            "f1": 0.6502705361534677
+          },
+          "STRAIGHT": {
+            "support": 3157,
+            "precision": 0.8076230492196879,
+            "recall": 0.8523915109280963,
+            "f1": 0.8294036061026352
+          },
+          "RIGHT": {
+            "support": 1950,
+            "precision": 0.7988322717622081,
+            "recall": 0.7717948717948718,
+            "f1": 0.7850808555033907
+          }
+        },
+        "false_turns": 466,
+        "missed_turns": 641,
+        "opposite_turns": 214
+      },
+      "by_circuit": {
+        "Dragon Driftway": {
+          "n": 1390,
+          "correct": 1082,
+          "accuracy": 0.7784172661870503,
+          "macro_f1": 0.7334904166645838,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              135,
+              41,
+              36
+            ],
+            [
+              24,
+              637,
+              61
+            ],
+            [
+              62,
+              84,
+              310
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 212,
+              "precision": 0.6108597285067874,
+              "recall": 0.6367924528301887,
+              "f1": 0.6235565819861432
+            },
+            "STRAIGHT": {
+              "support": 722,
+              "precision": 0.8359580052493438,
+              "recall": 0.8822714681440443,
+              "f1": 0.8584905660377359
+            },
+            "RIGHT": {
+              "support": 456,
+              "precision": 0.7616707616707616,
+              "recall": 0.6798245614035088,
+              "f1": 0.7184241019698725
+            }
+          },
+          "false_turns": 85,
+          "missed_turns": 125,
+          "opposite_turns": 98
+        },
+        "Excitebike Arena": {
+          "n": 701,
+          "correct": 639,
+          "accuracy": 0.9115549215406562,
+          "macro_f1": 0.5974219317356572,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              0,
+              16,
+              0
+            ],
+            [
+              0,
+              509,
+              30
+            ],
+            [
+              0,
+              16,
+              130
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 16,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "STRAIGHT": {
+              "support": 539,
+              "precision": 0.9408502772643254,
+              "recall": 0.9443413729128015,
+              "f1": 0.9425925925925925
+            },
+            "RIGHT": {
+              "support": 146,
+              "precision": 0.8125,
+              "recall": 0.8904109589041096,
+              "f1": 0.8496732026143791
+            }
+          },
+          "false_turns": 30,
+          "missed_turns": 32,
+          "opposite_turns": 0
+        },
+        "GCN Sherbet Land": {
+          "n": 639,
+          "correct": 468,
+          "accuracy": 0.7323943661971831,
+          "macro_f1": 0.6687034264313402,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              33,
+              57,
+              1
+            ],
+            [
+              15,
+              266,
+              46
+            ],
+            [
+              0,
+              52,
+              169
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 91,
+              "precision": 0.6875,
+              "recall": 0.3626373626373626,
+              "f1": 0.4748201438848921
+            },
+            "STRAIGHT": {
+              "support": 327,
+              "precision": 0.7093333333333334,
+              "recall": 0.8134556574923547,
+              "f1": 0.7578347578347578
+            },
+            "RIGHT": {
+              "support": 221,
+              "precision": 0.7824074074074074,
+              "recall": 0.7647058823529411,
+              "f1": 0.7734553775743707
+            }
+          },
+          "false_turns": 61,
+          "missed_turns": 109,
+          "opposite_turns": 1
+        },
+        "GCN Yoshi Circuit": {
+          "n": 1456,
+          "correct": 1098,
+          "accuracy": 0.7541208791208791,
+          "macro_f1": 0.7412352243407782,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              297,
+              81,
+              4
+            ],
+            [
+              118,
+              282,
+              60
+            ],
+            [
+              13,
+              82,
+              519
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 382,
+              "precision": 0.6939252336448598,
+              "recall": 0.7774869109947644,
+              "f1": 0.7333333333333333
+            },
+            "STRAIGHT": {
+              "support": 460,
+              "precision": 0.6337078651685393,
+              "recall": 0.6130434782608696,
+              "f1": 0.6232044198895028
+            },
+            "RIGHT": {
+              "support": 614,
+              "precision": 0.8902229845626072,
+              "recall": 0.8452768729641694,
+              "f1": 0.8671679197994987
+            }
+          },
+          "false_turns": 178,
+          "missed_turns": 163,
+          "opposite_turns": 17
+        },
+        "Hyrule Circuit": {
+          "n": 633,
+          "correct": 503,
+          "accuracy": 0.7946287519747235,
+          "macro_f1": 0.7729799097352368,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              88,
+              55,
+              19
+            ],
+            [
+              14,
+              272,
+              30
+            ],
+            [
+              2,
+              10,
+              143
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 162,
+              "precision": 0.8461538461538461,
+              "recall": 0.5432098765432098,
+              "f1": 0.6616541353383458
+            },
+            "STRAIGHT": {
+              "support": 316,
+              "precision": 0.8071216617210683,
+              "recall": 0.8607594936708861,
+              "f1": 0.8330781010719756
+            },
+            "RIGHT": {
+              "support": 155,
+              "precision": 0.7447916666666666,
+              "recall": 0.9225806451612903,
+              "f1": 0.8242074927953891
+            }
+          },
+          "false_turns": 44,
+          "missed_turns": 65,
+          "opposite_turns": 21
+        },
+        "Mute City": {
+          "n": 1359,
+          "correct": 1067,
+          "accuracy": 0.7851361295069904,
+          "macro_f1": 0.713482416948399,
+          "class_order": [
+            "LEFT",
+            "STRAIGHT",
+            "RIGHT"
+          ],
+          "confusion": [
+            [
+              108,
+              35,
+              65
+            ],
+            [
+              41,
+              725,
+              27
+            ],
+            [
+              12,
+              112,
+              234
+            ]
+          ],
+          "per_class": {
+            "LEFT": {
+              "support": 208,
+              "precision": 0.6708074534161491,
+              "recall": 0.5192307692307693,
+              "f1": 0.5853658536585366
+            },
+            "STRAIGHT": {
+              "support": 793,
+              "precision": 0.8314220183486238,
+              "recall": 0.914249684741488,
+              "f1": 0.8708708708708709
+            },
+            "RIGHT": {
+              "support": 358,
+              "precision": 0.7177914110429447,
+              "recall": 0.6536312849162011,
+              "f1": 0.6842105263157895
+            }
+          },
+          "false_turns": 68,
+          "missed_turns": 147,
+          "opposite_turns": 77
+        }
+      }
+    }
+  }
+}
